@@ -1,0 +1,2 @@
+This project implements a library in C/C++ and assembler that enables C++ applications to swap the stack and the execution context - it implements stackful coroutines.
+Analyze this project. Evaluate ways how the project must be changed in order to allow using inline-assembly. Maybe BOOST_USE_INLINE_ASM and context-impl=inline-asm.

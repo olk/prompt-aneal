@@ -1,0 +1,238 @@
+{
+  "generated_at": "2026-12-08T20:39:15.214282+00:00",
+  "model": "openai/muse-spark-1.3-contributor",
+  "judge_model": "openai/muse-spark-1.3-contributor",
+  "dataset": "eval/raw_requests.jsonl",
+  "summary": {
+    "wins": 1,
+    "losses": 3,
+    "ties": 0,
+    "voids": 0,
+    "passed": false,
+    "reason": "only 4 decisive pairs, need 24; sign-test p=0.9375 > 0.05; win share 0.250 < 0.6; decision_quality regressed",
+    "dimensions": {
+      "service": {
+        "task_fidelity": 4.875,
+        "factual_correctness": 3.125,
+        "evidence_discipline": 2.75,
+        "decision_quality": 3.875,
+        "actionability": 3.75,
+        "executability": 3.25
+      },
+      "baseline": {
+        "task_fidelity": 5.0,
+        "factual_correctness": 3.625,
+        "evidence_discipline": 1.75,
+        "decision_quality": 4.0,
+        "actionability": 4.125,
+        "executability": 4.25
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "q01",
+      "task_type": "question_answering",
+      "inference_status": "ok",
+      "warnings": [
+        "A4.19: 4 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 3.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 3.0,
+          "actionability": 3.0,
+          "executability": 3.0,
+          "rationale": "Keeps the error and laptop-versus-Proxmox ask but omits image defaults and kernel support while requiring citations yet leaving final-section assessment ambiguous"
+        },
+        {
+          "task_fidelity": 4.0,
+          "factual_correctness": 3.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 3.0,
+          "actionability": 4.0,
+          "executability": 3.0,
+          "rationale": "Adds documentation citation and inference marking but presumes LXC nesting, omits image-default sysctls, and adds an assessment step with no output slot."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 4.0,
+          "actionability": 4.0,
+          "executability": 4.0,
+          "rationale": "Covers image defaults kernel support and confinement with ordered least-privileged fixes and verification commands but lacks citation discipline"
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 5.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 4.0,
+          "actionability": 5.0,
+          "executability": 5.0,
+          "rationale": "Preserves the error and laptop-vs-Proxmox comparison with broad coverage and ordered actionable fixes, but provides no citation or observed versus inferred separation."
+        }
+      ],
+      "outcome": "loss",
+      "service_prompt": "# Role Assignment\nYou are a systems engineer with expertise in Docker, Proxmox and Linux containers.\n\n# Instructions\nExplain why my container fail with 'open sysctl net.ipv4.ip_unprivileged_port_start file: reopen fd 8: permission denied' when docker run works on my laptop but not on the proxmox host.\nComplete the request above in these steps:\n1. Explain the sysctl net.ipv4.ip_unprivileged_port_start open failure in the error message to clarify what container startup operation is being denied in Error Interpretation.\n2. Contrast Docker execution on the laptop versus on the Proxmox host focusing on LXC nesting, user namespaces, AppArmor and sysctl allowlisting to identify the permission boundary in Environment Comparison.\n3. List remediation paths for the Proxmox host such as running Docker in a VM versus LXC, privileged and nesting settings, and sysctl handling to resolve the denial in Fixes and Workarounds.\n4. Propose diagnostic checks using docker run flags, LXC config, and host logs to confirm the environment cause before changing configuration in Verification Steps.\nAssess each section of the Output Format on its own evidence before writing the final section.\n\n# Constraints\n- Where the output format allows explanation, cite documentation for version-sensitive or factual claims as [Documented: <source>] and mark uncertain claims [Inference].\n\n# Output Format\n## Error Interpretation\n[What the sysctl open and reopen fd permission denied means for container startup]\n\n## Environment Comparison\n[Why laptop Docker succeeds but Proxmox host Docker fails due to LXC and kernel restrictions]\n\n## Fixes and Workarounds\n[Concrete options to run the container on Proxmox without the sysctl denial]\n\n## Verification Steps\n[Checks to confirm LXC vs VM setup and sysctl blocking]",
+      "baseline_prompt": "# Role Assignment\nYou are a senior Linux containers engineer specializing in Docker, kernel sysctls, and Proxmox virtualization.\n\n# Context\nThe same docker run workflow succeeds on a laptop Docker host but fails on a Proxmox host.\n\n# Instructions\n1. Explain the cause of the error in # Input, including what attempts the sysctl write and why permission is denied.\n2. Explain the environmental difference described in # Context, covering image sysctl defaults, Docker daemon behavior, host kernel support, and Proxmox confinement such as Docker in LXC versus VM, unprivileged containers, AppArmor, seccomp, and allowed sysctls.\n3. Provide fixes ordered from least-privileged and persistent to temporary workaround, including where each change is applied and what to check when it does not apply.\n\n# Input\n```text\nopen sysctl net.ipv4.ip_unprivileged_port_start file: reopen fd 8: permission denied\n```\n\n# Output Format\nReturn the answer with these Markdown headings in this order:\n\n## Root Cause\n[2-4 sentences stating why the sysctl open fails]\n\n## Why Laptop Succeeds but Proxmox Fails\n[Comparison of the two environments and the specific restriction that blocks startup on Proxmox]\n\n## Fixes\n[Numbered list ordered from preferred to workaround; each item with exact configuration or command and when to use it]\n\n## Verification\n[Commands to confirm the fix and the expected result for each]"
+    },
+    {
+      "id": "c03",
+      "task_type": "classification",
+      "inference_status": "ok",
+      "warnings": [
+        "A4.19: 6 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 3.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 3.0,
+          "actionability": 3.0,
+          "executability": 3.0,
+          "rationale": "Keeps routing task but has vague outweigh rules, incomplete coverage and ambiguous email identifier without examples or traceable IDs."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 3.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 3.0,
+          "actionability": 3.0,
+          "executability": 2.0,
+          "rationale": "Retains routing task with a useful legal override but uses vague outweighs tests and an ambiguous email output identifier."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 4.0,
+          "actionability": 4.0,
+          "executability": 5.0,
+          "rationale": "Keeps routing task with broader category coverage, clear ID-based output and illustrative edge-case examples though still lacking explicit citation discipline."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 1.0,
+          "decision_quality": 4.0,
+          "actionability": 3.0,
+          "executability": 5.0,
+          "rationale": "Keeps full routing task with comprehensive category definitions, grounding examples, and a precise ID-based output format."
+        }
+      ],
+      "outcome": "loss",
+      "service_prompt": "# Role Assignment\nYou are a support triage specialist with expertise in customer support email routing.\n\n# Additional Context\nsales: Classify as sales when the email's primary request concerns buying, pricing, plans, or product evaluation, preferring it only when the commercial ask outweighs any help request.\nsupport: Classify as support when the email's primary request concerns using, troubleshooting, or fixing the product, preferring it only when the help ask outweighs any buying question.\nlegal: Classify as legal when the email's primary request concerns contracts, compliance, privacy, liability, or disputes, preferring it whenever legal review is needed even if other topics appear.\n\n# Instructions\nRoute these support emails to the right team: sales, support, legal.\n\n# Constraints\n- Choose only from the allowed labels, using nothing but the content in `# Input`.\n- Assign exactly one of: sales, support, legal.\n\n# Output Format\nRespond with one line per email in # Input in input order shaped `email | team`.\n\n# Input\n- `{{support_emails}}` — The support emails to be routed, including full body text for each email in received order.\n```text\n{{support_emails}}\n```",
+      "baseline_prompt": "# Role Assignment\nYou are a customer support operations specialist with experience in high-volume inbound triage.\n\n# Instructions\nAssign each email to exactly one team based on the primary action requested.\nUse sales for pre-purchase questions about pricing, plans, demos, or buying; support for help with product use, errors, account access, or billing; legal for contracts, privacy, compliance, terms, intellectual property, or disputes.\nProcess every email in input order.\n\n# Input\n{{emails}} is the list of emails to route; each item includes an ID and full text.\n```text\n{{emails}}\n```\n\n# Reference Examples\nInput: ID: E201 Body: \"I can't log in after the password reset link expired, can you help me regain access?\"\nOutput: E201: support\n\nInput: ID: E202 Body: \"We're ready to buy 50 seats but need redlines on the MSA and DPA reviewed first.\"\nOutput: E202: legal\n\n# Output Format\nReturn one line per email in input order formatted as [Email ID]: [sales | support | legal].\nInclude every input email with no additional commentary."
+    },
+    {
+      "id": "c04",
+      "task_type": "classification",
+      "inference_status": "ok",
+      "warnings": [
+        "A4.19: 5 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 5.0,
+          "actionability": 4.0,
+          "executability": 5.0,
+          "rationale": "Prompt 1 preserves the binary task while defining pass-fail criteria and grounding the decision in the message block with a strict output slot."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 5.0,
+          "actionability": 5.0,
+          "executability": 5.0,
+          "rationale": "Keeps the binary task and adds explicit structural and type checks grounded to the message block for a verifiable decision."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 2.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 3.0,
+          "actionability": 4.0,
+          "executability": 3.0,
+          "rationale": "Prompt 2 preserves the task and output format but leaves Conventional Commits undefined with no criteria or grounding constraint."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 3.0,
+          "evidence_discipline": 3.0,
+          "decision_quality": 3.0,
+          "actionability": 4.0,
+          "executability": 4.0,
+          "rationale": "Keeps the binary task but leaves Conventional Commits undefined so the model must rely on unstated knowledge."
+        }
+      ],
+      "outcome": "win",
+      "service_prompt": "# Role Assignment\nYou are a software engineer with expertise in Conventional Commits specification.\n\n# Additional Context\ncompliant: Message matches Conventional Commits form type[optional scope][optional !]: description with type from feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert and non-empty description after colon-space; passes only if all structure and type checks pass.\nnon-compliant: Message fails at least one Conventional Commits check above such as unknown type, malformed scope or breaking-change marker, missing colon-space, or missing description; use when any structural requirement is not met.\n\n# Instructions\nIs this commit message conventional commits compliant? Answer compliant or non-compliant.\n\n# Constraints\n- Choose only from the allowed labels, using nothing but the content in the Commit Message block.\n\n# Output Format\nRespond with exactly one line containing only the label:\n<one of: compliant, non-compliant>\n\n# Commit Message\n```text\nfix: handle empty input\n```",
+      "baseline_prompt": "# Role Assignment\nYou are a senior software engineer specializing in version control history and Conventional Commits tooling.\n\n# Instructions\nClassify the commit message in # Input as compliant if it follows the Conventional Commits specification and non-compliant otherwise.\n\n# Input\n```text\nfix: handle empty input\n```\n\n# Output Format\nOutput exactly one line containing [compliant or non-compliant] with no additional text or punctuation."
+    },
+    {
+      "id": "l02",
+      "task_type": "domain_labeling",
+      "inference_status": "ok",
+      "warnings": [
+        "A4.19: 4 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 3.0,
+          "evidence_discipline": 1.0,
+          "decision_quality": 5.0,
+          "actionability": 4.0,
+          "executability": 3.0,
+          "rationale": "Preserves the raw ask verbatim but uses vague label wording and offers only basic expertise grounding without standard-name anchoring."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 2.0,
+          "evidence_discipline": 1.0,
+          "decision_quality": 4.0,
+          "actionability": 4.0,
+          "executability": 2.0,
+          "rationale": "Preserves the ask but leaves the required output as undefined label without a standard-name constraint."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 1.0,
+          "decision_quality": 5.0,
+          "actionability": 4.0,
+          "executability": 4.0,
+          "rationale": "Preserves the raw ask with separated input and standard-name anchoring from a senior specialist role while sharing the single-line no-evidence constraint."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 3.0,
+          "evidence_discipline": 1.0,
+          "decision_quality": 5.0,
+          "actionability": 5.0,
+          "executability": 4.0,
+          "rationale": "Preserves the single-pattern-name ask with explicit standard-name constraint and a clear output slot."
+        }
+      ],
+      "outcome": "loss",
+      "service_prompt": "# Role Assignment\nYou are a software engineer with expertise in software design patterns.\n\n# Instructions\nWhich design pattern is used here: 'a single shared registry that all modules use to look up loggers'? Answer with the pattern name.\n\n# Output Format\nRespond with exactly one line containing only the label.",
+      "baseline_prompt": "# Role Assignment\nYou are a senior software engineer specializing in software design patterns.\n\n# Instructions\nClassify the description in # Input with its standard design pattern name.\n\n# Input\n```text\na single shared registry that all modules use to look up loggers\n```\n\n# Output Format\nReturn exactly one line containing [Pattern name] and no additional text."
+    }
+  ]
+}

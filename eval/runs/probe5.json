@@ -1,0 +1,393 @@
+{
+  "generated_at": "2026-12-08T20:29:43.673479+00:00",
+  "model": "openai/muse-spark-1.3-contributor",
+  "judge_model": "openai/muse-spark-1.3-contributor",
+  "dataset": "eval/raw_requests.jsonl",
+  "summary": {
+    "wins": 1,
+    "losses": 6,
+    "ties": 0,
+    "voids": 0,
+    "passed": false,
+    "reason": "only 7 decisive pairs, need 24; sign-test p=0.9922 > 0.05; win share 0.143 < 0.6; decision_quality regressed",
+    "dimensions": {
+      "service": {
+        "task_fidelity": 4.5,
+        "factual_correctness": 3.857,
+        "evidence_discipline": 3.357,
+        "decision_quality": 3.357,
+        "actionability": 2.929,
+        "executability": 3.0
+      },
+      "baseline": {
+        "task_fidelity": 4.857,
+        "factual_correctness": 4.0,
+        "evidence_discipline": 2.714,
+        "decision_quality": 3.786,
+        "actionability": 4.143,
+        "executability": 4.571
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "q01",
+      "task_type": "question_answering",
+      "inference_status": "ok",
+      "warnings": [
+        "A4.19: 4 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 4.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 5.0,
+          "decision_quality": 3.0,
+          "actionability": 3.0,
+          "executability": 4.0,
+          "rationale": "Strong citation and no-invention guards with described inputs preserve the error and host contrast but scope is narrowed to guests and fixes lack ordered conditions."
+        },
+        {
+          "task_fidelity": 2.0,
+          "factual_correctness": 2.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 2.0,
+          "actionability": 2.0,
+          "executability": 2.0,
+          "rationale": "Enforces citation and Observed/Documented/Inference labeling but narrows to LXC guests, demands missing run/config inputs, and bans stating needed versions/flags unless in input while leaving assessment steps without output slots."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 2.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 4.0,
+          "actionability": 4.0,
+          "executability": 4.0,
+          "rationale": "Preserves laptop-vs-Proxmox and host-or-nested cases with least-privilege actionable steps but demands exact keys without evidence guards and requires no citations."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 1.0,
+          "decision_quality": 4.0,
+          "actionability": 5.0,
+          "executability": 5.0,
+          "rationale": "Keeps the error, laptop-vs-Proxmox contrast and both host-vs-LXC cases with concrete least-privilege fixes and verification but imposes no citation or anti-hallucination discipline."
+        }
+      ],
+      "outcome": "loss",
+      "service_prompt": "# Role Assignment\nYou are a linux containers engineer with expertise in Docker, LXC and Linux kernel isolation.\n\n# Instructions\nExplain why my container fail with 'open sysctl net.ipv4.ip_unprivileged_port_start file: reopen fd 8: permission denied' when docker run works on my laptop but not on the proxmox host.\nComplete the request above in these steps:\n1. Parse # Input error 'open sysctl net.ipv4.ip_unprivileged_port_start file: reopen fd 8: permission denied' to explain which runtime sysctl write is blocked and why it surfaces as fd reopen failure for presentation in Root Cause.\n2. Compare # Input laptop success versus Proxmox host failure to attribute the difference to Docker-on-host versus Docker-inside-restricted-LXC user-namespace and seccomp/AppArmor confinement for presentation in Host Difference.\n3. Propose corrections for # Input covering LXC nesting and feature flags, privileged versus unprivileged choice, Docker and kernel upgrade, and image-level sysctl avoidance for presentation in Fixes.\n4. Identify missing verification details for # Input and list checks to confirm LXC versus VM, nesting status, and runtime versions before applying fixes for presentation in Verification.\nAssess each section of the Output Format on its own evidence before writing the final section.\n\n# Constraints\n- Cite # Input error string and laptop-versus-Proxmox contrast for each causal claim, quoting the sysctl path and host type\n- Do not invent image names and tags, Docker/Proxmox/kernel versions, LXC config flags, or log lines not in # Input; label standard behavior as [Documented]\n- Label each claim `[Observed: <artifact in # Input>]` when it rests on `# Input`, `[Documented: <source>]` when it rests on external documentation, and `[Inference]` otherwise.\n- If `# Input` is missing or empty, state that findings about the supplied material cannot be verified and label them `[Inference]`.\n- Limit to Docker sysctl confinement inside Proxmox guests; use 'Docker container' for the app container and 'LXC container/VM' for the Proxmox guest\n\n# Output Format\n## Root Cause\n[Explanation of sysctl write attempt and permission-denied fd reopen under restricted user namespace]\n\n## Host Difference\n[Contrast of native Docker on laptop versus Docker inside Proxmox LXC confinement]\n\n## Fixes\n[Options for LXC settings, VM alternative, version upgrades, and sysctl workarounds]\n\n## Verification\n[Checks and missing details needed to confirm guest type and validate the fix]\n\n# Input\n- `{{container_run_definition}}` — Docker run command or compose file, image name and tag, and full container log containing the sysctl failure\n```text\n{{container_run_definition}}\n```\n- `{{proxmox_guest_config}}` — Whether Docker runs inside LXC or VM on Proxmox, LXC privileged status and enabled features with nesting and keyctl, plus Proxmox, Docker, and kernel versions on laptop and host\n```text\n{{proxmox_guest_config}}\n```",
+      "baseline_prompt": "# Role Assignment\nYou are a senior Linux container engineer with expertise in Docker, Proxmox VE, LXC, and user-namespace and sysctl isolation.\n\n# Context\nThe same `docker run` invocation succeeds on a laptop Docker installation but fails on a Proxmox host. The Proxmox setup may run the Docker daemon directly on the host or nested inside an LXC container with stricter confinement than a typical laptop install.\n\n# Instructions\n1. Diagnose the container startup failure `open sysctl net.ipv4.ip_unprivileged_port_start file: reopen fd 8: permission denied` for a Proxmox operator.\n2. State what `net.ipv4.ip_unprivileged_port_start` governs and why the runtime attempts to access it at startup.\n3. Explain the permission-denied mechanism: read-only `/proc/sys`, namespaced versus host-only sysctls, unprivileged user namespaces, and LXC, AppArmor, and seccomp confinement.\n4. Contrast the two environments and state how to identify whether Docker runs on the Proxmox host itself or nested in LXC.\n5. List fixes in least-privilege order: detect environment, correct LXC options where applicable, configure Docker to avoid setting the sysctl, and use port-mapping alternatives.\n\n# Output Format\nReturn the answer with these four headings in this order:\n## Root Cause\n[2-4 sentences stating the direct cause]\n## Laptop vs Proxmox Difference\n[3-5 bullets naming the isolation differences that explain the different behavior]\n## Fixes\n[numbered steps in least-privilege order with exact config keys, daemon settings, and run flags]\n## Verification\n[copy-paste commands that prove Docker location, sysctl access, and successful container start]"
+    },
+    {
+      "id": "q03",
+      "task_type": "question_answering",
+      "inference_status": "ok",
+      "warnings": [
+        "A2.19: question form kept; rewrite as an imperative for execution tasks",
+        "A4.19: 4 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 4.0,
+          "actionability": 4.0,
+          "executability": 4.0,
+          "rationale": "Preserves the raw handling question while forcing baseline, closed handling choice, observable effect plus alternative, and Documented versus Inference tagging with only minor underspecification of source format."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 4.0,
+          "actionability": 4.0,
+          "executability": 5.0,
+          "rationale": "Preserves the question while adding OpenAI baseline, citation and inference marking, and practical alternative for a more reliable answer."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 3.0,
+          "evidence_discipline": 1.0,
+          "decision_quality": 3.0,
+          "actionability": 3.0,
+          "executability": 5.0,
+          "rationale": "Keeps the core handling question with closed choices and visible effects in a clean executable format but provides no citation, confidence separation, or fallback alternative."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 3.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 3.0,
+          "actionability": 3.0,
+          "executability": 5.0,
+          "rationale": "Keeps the core question and forces a handling choice but lacks citation discipline and fallback guidance."
+        }
+      ],
+      "outcome": "win",
+      "service_prompt": "# Role Assignment\nYou are a python engineer with expertise in LiteLLM OpenAI provider integration.\n\n# Instructions\nHow does litellm handle top_k on the openai provider?\nComplete the request above in these steps:\n1. Clarify whether the OpenAI API supports the top_k parameter to establish the baseline for LiteLLM behavior.\n2. Describe how LiteLLM processes top_k for the openai provider, pass-through, mapping, drop, or error, to produce the definitive handling statement.\n3. State the observable behavior and alternative to use when top_k is passed via LiteLLM to OpenAI to produce practical guidance.\n\n# Constraints\n- Cite documentation for version-sensitive or factual claims as [Documented: <source>]; mark uncertain claims [Inference].\n\n# Output Format\n## OpenAI Support\n[Whether the OpenAI API supports top_k in 1-2 sentences]\n\n## LiteLLM Handling\n[How LiteLLM handles top_k for the openai provider in 100-150 words]\n\n## Practical Implication\n[What the caller observes when passing top_k and what to use instead]",
+      "baseline_prompt": "# Role Assignment\nYou are a senior backend engineer specializing in LLM gateways and OpenAI-compatible provider integrations.\n\n# Instructions\n1. Explain how LiteLLM handles the top_k parameter when the provider is OpenAI.\n2. State whether the value is forwarded to OpenAI, mapped, dropped, or rejected, and describe any warning, log, or error visible to the caller.\n\n# Output Format\nReturn the answer with these sections in order:\n## Summary\n[2-3 sentence statement of handling]\n## Behavior\n[4-6 bullet points covering OpenAI support, LiteLLM action on top_k, and caller-visible effect]"
+    },
+    {
+      "id": "o01",
+      "task_type": "open_generation",
+      "inference_status": "ok",
+      "warnings": [
+        "A4.19: 4 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 3.0,
+          "evidence_discipline": 3.0,
+          "decision_quality": 2.0,
+          "actionability": 2.0,
+          "executability": 4.0,
+          "rationale": "Preserves the LinkedIn migration casual post ask but stays generic with weak verify-flag instead of concrete content, length, and no-invention guardrails."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 3.0,
+          "decision_quality": 2.0,
+          "actionability": 2.0,
+          "executability": 2.0,
+          "rationale": "Prompt 2 stays faithful to the raw request and flags unverified specifics but is vague with a verification instruction that has no output slot."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 3.0,
+          "decision_quality": 4.0,
+          "actionability": 4.0,
+          "executability": 5.0,
+          "rationale": "Keeps the same ask while specifying audience, first-person casual tone, content pillars, length, and a prohibition on inventing names metrics or dates."
+        },
+        {
+          "task_fidelity": 4.0,
+          "factual_correctness": 5.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 4.0,
+          "actionability": 4.0,
+          "executability": 5.0,
+          "rationale": "Prompt 1 fully covers the migration topic and casual tone with strong anti-hallucination and clear output but adds unstated length and structure constraints."
+        }
+      ],
+      "outcome": "loss",
+      "service_prompt": "# Role Assignment\nYou are a devops content writer with expertise in container orchestration and developer culture.\n\n# Additional Context\nabout our migration from docker compose to systemd-managed stacks, casual tone\n\n# Instructions\nWrite a linkedin post.\nComplete the request above in these steps:\n1. Write casual LinkedIn post about migration from Docker Compose to systemd-managed stacks to produce ready-to-post update.\nWrite for LinkedIn professional network.\n\n# Constraints\n- Stay on the request's topic and tone. Flag any specific name, number, or event for the author to verify rather than asserting it.\n\n# Output Format\n## LinkedIn Post\n[Casual LinkedIn post about migration from Docker Compose to systemd-managed stacks]",
+      "baseline_prompt": "# Role Assignment\nYou are a senior DevOps engineer who operates containerized services in production.\n\n# Instructions\nWrite a LinkedIn post about the migration from Docker Compose to systemd-managed stacks.\n\nAddress engineering peers and technical followers on LinkedIn.\n\nUse a casual, conversational, first-person tone.\n\nCover what changed, why it helped, and one practical takeaway.\n\nKeep statements general without inventing specific company names, metrics, or dates.\n\n# Output Format\nReturn only the following:\n\nPost: [single LinkedIn post, 120-200 words, separated into short paragraphs with line breaks]"
+    },
+    {
+      "id": "c02",
+      "task_type": "classification",
+      "inference_status": "ok",
+      "warnings": [
+        "A4.19: 6 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 5.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 4.0,
+          "actionability": 3.0,
+          "executability": 2.0,
+          "rationale": "Keeps the task and adds strong exclusive definitions but contradicts exactly-one-line output with an undescribed AUTHOR fields note."
+        },
+        {
+          "task_fidelity": 4.0,
+          "factual_correctness": 5.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 3.0,
+          "actionability": 3.0,
+          "executability": 2.0,
+          "rationale": "Its exclusive definitions help correctness but the contradictory AUTHOR lines add an undefined extra requirement that breaks executability."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 4.0,
+          "actionability": 5.0,
+          "executability": 5.0,
+          "rationale": "Preserves the classification task with clear definitions and a single unambiguous single-line output grounded only in the input."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 5.0,
+          "actionability": 5.0,
+          "executability": 5.0,
+          "rationale": "It faithfully preserves the three-way labeling task with clear definitions and a single unambiguous output slot."
+        }
+      ],
+      "outcome": "loss",
+      "service_prompt": "# Role Assignment\nYou are a customer support analyst with expertise in user feedback triage.\n\n# Additional Context\nbug: Report of broken, incorrect, or unexpected behavior in existing functionality; assign only when the text describes a failure or defect, not a desired addition or a request for information.\nfeature request: Proposal for new functionality or improvement to existing behavior; assign only when the text asks for something to be added or changed, not a current failure or general inquiry.\nquestion: Request for information, clarification, or guidance on use; assign only when the text seeks an answer or explanation, not reporting a failure or proposing a change.\n\n# Instructions\nLabel the following user feedback as bug, feature request or question:\n\n# Constraints\n- Choose only from the allowed labels, using nothing but the content in the user feedback block.\n\n# Output Format\nRespond with exactly one line containing only the label:\n<one of: bug, feature request, question>\n[AUTHOR: 4–6 fixed fields as 'Label: [hint]' lines]\n\n# user feedback\n```text\nIt would be great if the app had dark mode\n```",
+      "baseline_prompt": "# Role Assignment\nYou are a customer support analyst specializing in SaaS user feedback triage.\n\n# Instructions\nClassify the feedback in # Input into exactly one category.\nApply these definitions: bug is a report of incorrect behavior, error, or failure; feature request is a request for new or improved functionality; question is a request for information or clarification about usage.\nBase the decision only on the text in # Input.\n\n# Input\n```text\nIt would be great if the app had dark mode\n```\n\n# Output Format\nOutput a single line:\nLabel: [bug | feature request | question]"
+    },
+    {
+      "id": "c03",
+      "task_type": "classification",
+      "inference_status": "ok",
+      "warnings": [
+        "A4.19: 6 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 3.0,
+          "decision_quality": 4.0,
+          "actionability": 3.0,
+          "executability": 3.0,
+          "rationale": "Preserves primary-intent routing with helpful precedence rules but has narrower coverage without examples and an ambiguous email identifier."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 4.0,
+          "actionability": 3.0,
+          "executability": 3.0,
+          "rationale": "Retains routing task with intent-based precedence but has thinner coverage, ambiguous output key, and no citation or fallback handling."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 4.0,
+          "factual_correctness": 5.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 3.0,
+          "actionability": 4.0,
+          "executability": 5.0,
+          "rationale": "Provides broader definitions, boundary examples, and clear ID-based output but replaces primary intent with an arbitrary first-request rule."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 5.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 3.0,
+          "actionability": 3.0,
+          "executability": 5.0,
+          "rationale": "Retains full routing task with comprehensive definitions and grounding examples plus deterministic output but lacks citation and fallback handling."
+        }
+      ],
+      "outcome": "loss",
+      "service_prompt": "# Role Assignment\nYou are a customer support specialist with expertise in customer support email triage.\n\n# Additional Context\nsales: Assign when main intent is evaluating or purchasing, such as pricing, plans or new purchase; choose over support when buying intent is primary\nsupport: Assign when main intent is help with an existing product or service, such as use, malfunction or account function; choose over sales when issue concerns current use\nlegal: Assign when main intent concerns legal obligations or rights, such as contracts, compliance, privacy or disputes; choose over others when legal review is central\n\n# Instructions\nRoute these support emails to the right team: sales, support, legal.\n\n# Constraints\n- Choose only from the allowed labels, using nothing but the content in `# Input`.\n- Assign exactly one of: sales, support, legal.\n\n# Output Format\nRespond with one `email: label` line per email, in input order.\n\n# Input\n- `{{support_emails}}` — The support emails to be routed to the right team\n```text\n{{support_emails}}\n```",
+      "baseline_prompt": "# Role Assignment\nYou are a support operations specialist with experience triaging inbound email across sales, support, and legal queues.\n\n# Instructions\n1. Classify each email in Input by its primary actionable request using the team definitions in Reference Examples.\n2. For emails with multiple requests, select the team for the first actionable request.\n\n# Constraints\n- Assign exactly one team to each email.\n- Use only a team defined in Reference Examples.\n\n# Input\n{{emails}} is a list of emails to route, each with an ID and body text.\n```text\n{{emails}}\n```\n\n# Reference Examples\nTeam definitions:\n- sales: pricing, quotes, demos, purchase, renewal, or upgrade intent.\n- support: technical issues, account access, bugs, or how-to help.\n- legal: contracts, terms, privacy, data deletion, compliance, or disputes.\n\nExample 1 — common support request:\nInput: ID-101: I cannot log in after a password reset. I get error 500 on every attempt.\nOutput: ID-101 - support\n\nExample 2 — boundary case:\nInput: ID-102: Please delete all my personal data under GDPR and confirm completion in writing.\nOutput: ID-102 - legal\n\n# Output Format\nReturn one line per email in Input order:\n[Email ID] - [Team]"
+    },
+    {
+      "id": "c04",
+      "task_type": "classification",
+      "inference_status": "ok",
+      "warnings": [
+        "A4.19: 5 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 4.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 3.0,
+          "decision_quality": 4.0,
+          "actionability": 3.0,
+          "executability": 1.0,
+          "rationale": "Preserves the compliance question but the contradictory AUTHOR output clause creates an unexecutable instruction."
+        },
+        {
+          "task_fidelity": 4.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 3.0,
+          "actionability": 2.0,
+          "executability": 1.0,
+          "rationale": "Adds useful boundary conditions but breaks executability with a contradictory undescribed AUTHOR placeholder requiring extra fields."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 4.0,
+          "actionability": 5.0,
+          "executability": 5.0,
+          "rationale": "Cleanly preserves the task with correct definitions, examples, and an unambiguous single-label output."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 5.0,
+          "actionability": 5.0,
+          "executability": 5.0,
+          "rationale": "Preserves the raw binary task with clear structure definitions and examples and a consistent single-line output."
+        }
+      ],
+      "outcome": "loss",
+      "service_prompt": "# Role Assignment\nYou are a software engineer with expertise in conventional commits and version control.\n\n# Additional Context\ncompliant: Assign when the message follows Conventional Commits syntax with a valid type, properly formatted header and non-empty description; boundary fails if colon, spacing, or type is malformed.\nnon-compliant: Assign when the message violates Conventional Commits syntax such as invalid type, missing colon-space separator, or missing description; boundary includes any structural deviation even if intent is clear.\n\n# Instructions\nIs this commit message conventional commits compliant? Answer compliant or non-compliant.\n\n# Constraints\n- Choose only from the allowed labels, using nothing but the content in the Commit Message block.\n\n# Output Format\nRespond with exactly one line containing only the label:\n<one of: compliant, non-compliant>\n[AUTHOR: 4–6 fixed fields as 'Label: [hint]' lines]\n\n# Commit Message\n```text\nfix: handle empty input\n```",
+      "baseline_prompt": "# Role Assignment\nYou are a software engineer with experience maintaining repositories that use Conventional Commits for versioning and changelogs.\n\n# Instructions\nEvaluate the commit message in # Input against the Conventional Commits specification and assign the label defined in # Reference Examples.\n\n# Input\n```text\nfix: handle empty input\n```\n\n# Reference Examples\nCompliant means the message follows Conventional Commits structure with a valid type, optional scope, colon, space, and description. Non-compliant means it violates any required element.\nInput: `feat: add password reset`\nOutput: compliant\n\nInput: `fixed bug`\nOutput: non-compliant\n\n# Output Format\nReturn a single line: [compliant | non-compliant]\nNo additional text, explanation, or formatting."
+    },
+    {
+      "id": "e02",
+      "task_type": "structured_extraction",
+      "inference_status": "ok",
+      "warnings": [
+        "A2.14: execution task without numbers/sections; add counts and ordered sections",
+        "A4.19: 4 test inputs are placeholders; replace them with real inputs before approval"
+      ],
+      "service_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 5.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 4.0,
+          "actionability": 4.0,
+          "executability": 5.0,
+          "rationale": "Preserves all three fields in order with strict verbatim copying and a clear UNKNOWN fallback in a fully specified minimal output."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 2.0,
+          "evidence_discipline": 2.0,
+          "decision_quality": 4.0,
+          "actionability": 3.0,
+          "executability": 4.0,
+          "rationale": "Prompt 2 keeps the three fields but instructs UNKNOWN for missing values which invents data and breaks observed versus inferred separation."
+        }
+      ],
+      "baseline_scores": [
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 4.0,
+          "evidence_discipline": 4.0,
+          "decision_quality": 3.0,
+          "actionability": 3.0,
+          "executability": 2.0,
+          "rationale": "Preserves the task and forbids inference but adds ambiguous illustrative placeholders and a heavier table with a less testable empty-cell fallback."
+        },
+        {
+          "task_fidelity": 5.0,
+          "factual_correctness": 5.0,
+          "evidence_discipline": 5.0,
+          "decision_quality": 4.0,
+          "actionability": 5.0,
+          "executability": 3.0,
+          "rationale": "Prompt 1 preserves all three fields with exact-copy and empty-if-absent handling that prevents invention despite minor example-placeholder wording."
+        }
+      ],
+      "outcome": "loss",
+      "service_prompt": "# Role Assignment\nYou are a software engineer with expertise in GitHub pull request metadata.\n\n# Instructions\nPull the repo name, PR number and reviewer out of these GitHub notifications.\n\n# Constraints\n- Copy each value exactly as it appears in `# Input`. Do not normalize or reformat. Write UNKNOWN when a value is missing.\n\n# Output Format\nRespond with one `repo name | PR number | reviewer` line per notification in # Input, in input order.\n\n# Input\n- `{{github_notifications}}` — GitHub notifications containing repo name, PR number and reviewer to extract\n```text\n{{github_notifications}}\n```",
+      "baseline_prompt": "# Role Assignment\nYou are a software engineering assistant with familiarity with GitHub pull request notifications and review workflows.\n\n# Instructions\n1. Extract the repository name, PR number, and reviewer from each GitHub notification in the Input.\n2. Copy each value exactly as it appears without modification or inference.\n3. Leave a field empty when the corresponding value is absent from a notification.\n\n# Input\nThe GitHub notifications to process:\n\n```text\n{{github_notifications}}\n```\n\n{{github_notifications}} contains one or more GitHub notifications in text form.\n\n# Output Format\nReturn only a Markdown table with exactly these 3 columns in this order: Repo Name | PR Number | Reviewer.\nInclude one row per notification in Input order.\nFill cells with values such as [repo-name], [pr-number], [reviewer], leaving the cell empty if the value was absent."
+    }
+  ]
+}

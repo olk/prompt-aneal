@@ -1,0 +1,30 @@
+{"id": "d01", "task_type": "decision_analysis", "raw_prompt": "This project implements a library in C/C++ and assembler that enables C++ applications to swap the stack and the execution context - it implements stackful coroutines.\nAnalyze this project. Evaluate ways how the project must be changed in order to allow using inline-assembly. Maybe BOOST_USE_INLINE_ASM and context-impl=inline-asm."}
+{"id": "d02", "task_type": "decision_analysis", "raw_prompt": "Our on-call rotation is burning people out. Should we switch to 24x7 follow-the-sun or keep 8x5 with a weekend on-call premium? Decide and tell me what would have to change."}
+{"id": "d03", "task_type": "decision_analysis", "raw_prompt": "Evaluate whether we should move our docker compose stack to k3s. maybe keep compose for dev. what are the risks"}
+{"id": "d04", "task_type": "decision_analysis", "raw_prompt": "Assess the proposal to fine-tune a small model for our ticket routing instead of paying the api provider. is it worth it and what would we need"}
+{"id": "d05", "task_type": "decision_analysis", "raw_prompt": "Review this plan: replace our SQLite logs with TimescaleDB. Look at migration effort, cost and risk and give me a recommendation with a confidence level."}
+{"id": "d06", "task_type": "decision_analysis", "raw_prompt": "Decide if we should enable GitHub AI scan for pull requests across all repos of the org. The billable features are a concern for me."}
+{"id": "d07", "task_type": "decision_analysis", "raw_prompt": "our streamlit dashboard is slow on rerun. should we switch to dash or just cache better? evaluate and recommend next steps"}
+{"id": "d08", "task_type": "decision_analysis", "raw_prompt": "Look at the incident timeline and decide whether a postmortem is required and which severity to assign"}
+{"id": "s01", "task_type": "summarization", "raw_prompt": "Summarize the meeting notes for the team:\n\n- auth migration done\n- flaky test on CI still there\n- next up: rate limiting"}
+{"id": "s02", "task_type": "summarization", "raw_prompt": "Summarize the error log and tell me what broke:\n2026-12-08 03:00:12 ERROR upstream timeout after 30s\n2026-12-08 03:00:40 WARN retry 1\n2026-12-08 03:01:10 ERROR giving up"}
+{"id": "s03", "task_type": "summarization", "raw_prompt": "give me a short summary of the design doc for management, focus on cost"}
+{"id": "s04", "task_type": "summarization", "raw_prompt": "Summarize the README of this repo in 5 bullets"}
+{"id": "q01", "task_type": "question_answering", "raw_prompt": "Why does my container fail with 'open sysctl net.ipv4.ip_unprivileged_port_start file: reopen fd 8: permission denied' when docker run works on my laptop but not on the proxmox host?"}
+{"id": "q02", "task_type": "question_answering", "raw_prompt": "answer the customer question using the order details: where is my package?\n\norder 48121: shipped 2026-12-01 with DHL, tracking JJD123, out for delivery"}
+{"id": "q03", "task_type": "question_answering", "raw_prompt": "How does litellm handle top_k on the openai provider?"}
+{"id": "q04", "task_type": "question_answering", "raw_prompt": "What is the difference between stackful coroutines and C++20 stackless coroutines, and which should we use for a context switching library?"}
+{"id": "o01", "task_type": "open_generation", "raw_prompt": "write a linkedin post about our migration from docker compose to systemd-managed stacks, casual tone"}
+{"id": "o02", "task_type": "open_generation", "raw_prompt": "Draft a short changelog entry for a release that adds a reasoning_effort option to an LLM service."}
+{"id": "o03", "task_type": "open_generation", "raw_prompt": "brainstorm 10 names for a prompt enhancement service"}
+{"id": "c01", "task_type": "classification", "raw_prompt": "classify this ticket into billing, technical, account or other:\n\nhey I got charged twice for my order can you fix that"}
+{"id": "c02", "task_type": "classification", "raw_prompt": "Label the following user feedback as bug, feature request or question: 'It would be great if the app had dark mode'"}
+{"id": "c03", "task_type": "classification", "raw_prompt": "Route these support emails to the right team: sales, support, legal"}
+{"id": "c04", "task_type": "classification", "raw_prompt": "Is this commit message conventional commits compliant? Answer compliant or non-compliant. 'fix: handle empty input'"}
+{"id": "e01", "task_type": "structured_extraction", "raw_prompt": "extract name, email and phone from this text: 'John Doe, j.doe@example.com, +49 170 1234567'"}
+{"id": "e02", "task_type": "structured_extraction", "raw_prompt": "Pull the repo name, PR number and reviewer out of these GitHub notifications"}
+{"id": "e03", "task_type": "structured_extraction", "raw_prompt": "From the invoice text get invoice number, amount and due date.\nInvoice INV-2026-0815, Amount 1,250.00 EUR, Due 2026-12-31"}
+{"id": "f01", "task_type": "format_conversion", "raw_prompt": "convert this json to a markdown table: [{\"name\": \"a\", \"value\": 1}, {\"name\": \"b\", \"value\": 2}]"}
+{"id": "f02", "task_type": "format_conversion", "raw_prompt": "turn the following bullet list into a csv with the columns step and owner\n- deploy, graemer\n- verify, ops"}
+{"id": "l01", "task_type": "domain_labeling", "raw_prompt": "Name the architecture pattern this text describes: 'each request passes through a chain of independent filters'. Choose from pipe-and-filter, microservices, event-driven"}
+{"id": "l02", "task_type": "domain_labeling", "raw_prompt": "Which design pattern is used here: 'a single shared registry that all modules use to look up loggers'? Answer with the pattern name"}

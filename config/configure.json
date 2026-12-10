@@ -1,0 +1,24 @@
+{
+  "generator": {
+    "provider": "{env:PROMPT_SERVICE_LLM_PROVIDER:-openai}",
+    "config": {
+      "model": "{env:PROMPT_SERVICE_LLM_MODEL:-}",
+      "base_url": "{env:PROMPT_SERVICE_LLM_BASE_URL:-}",
+      "api_key": "{env:PROMPT_SERVICE_LLM_API_KEY:-}",
+      "session_id": "{env:PROMPT_SERVICE_LLM_SESSION_ID:-}",
+      "temperature": "{env:PROMPT_SERVICE_LLM_TEMPERATURE:-0.1}",
+      "top_p": "{env:PROMPT_SERVICE_LLM_TOP_P:-1.0}",
+      "top_k": "{env:PROMPT_SERVICE_LLM_TOP_K:-20}",
+      "reasoning_effort": "{env:PROMPT_SERVICE_LLM_REASONING_EFFORT:-}",
+      "response_format": "{env:PROMPT_SERVICE_LLM_RESPONSE_FORMAT:-json_object}",
+      "timeout": "{env:PROMPT_SERVICE_LLM_TIMEOUT:-45}",
+      "max_concurrency": "{env:PROMPT_SERVICE_LLM_MAX_CONCURRENCY:-8}"
+    }
+  },
+  "host": "{env:PROMPT_SERVICE_HOST:-0.0.0.0}",
+  "port": "{env:PROMPT_SERVICE_PORT:-8000}",
+  "workers": "{env:PROMPT_SERVICE_WORKERS:-2}",
+  "max_inflight": "{env:PROMPT_SERVICE_MAX_INFLIGHT:-16}",
+  "logging_level": "{env:PROMPT_SERVICE_LOGGING_LEVEL:-INFO}",
+  "litellm_log_level": "{env:PROMPT_SERVICE_LITELLM_LOG_LEVEL:-WARNING}"
+}

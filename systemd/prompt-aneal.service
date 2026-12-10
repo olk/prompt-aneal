@@ -1,0 +1,23 @@
+[Unit]
+Description=prompt-aneal Docker Compose stack (prompt-service + web-service)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=graemer
+WorkingDirectory=/etc/prompt-aneal
+EnvironmentFile=/etc/prompt-aneal/.env
+ExecStartPre=/usr/bin/docker image inspect prompt-aneal-service:latest
+ExecStartPre=/usr/bin/docker image inspect prompt-web-service:latest
+ExecStartPre=/usr/bin/docker compose config --quiet
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecReload=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=0
+TimeoutStopSec=180
+
+[Install]
+WantedBy=multi-user.target
