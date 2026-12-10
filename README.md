@@ -20,7 +20,7 @@ AI agents and scripted installs: follow [`INSTALL.md`](INSTALL.md), a step-by-st
 Requirements: Python 3.12 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone git@git.odvlh.xyz:olli/prompt-aneal
+git clone https://github.com/olk/prompt-aneal.git
 cd prompt-aneal
 uv sync --all-extras            # API, web UI and dev tools
 ```
@@ -44,7 +44,7 @@ make docker-down                # stops and removes them
 
 ### From Docker Hub
 
-No checkout is needed. The images are `olkowa/prompt-aneal-service` and `olkowa/prompt-web-service` (tags `latest` and the release version). The maintainer publishes them with `make docker-publish`. If a pull fails with "repository does not exist" or "access denied", the images are not published yet or the repositories are private: run `docker login` first, or build the images from a checkout with `make docker-build` and skip the pull and retag steps below.
+No checkout is needed. The images are [`olkowa/prompt-aneal-service`](https://hub.docker.com/r/olkowa/prompt-aneal-service) and [`olkowa/prompt-web-service`](https://hub.docker.com/r/olkowa/prompt-web-service), tags `0.1.0` and `latest`, `linux/amd64` only. Their Docker Hub overviews are in [`docker/hub/`](docker/hub/). On another CPU architecture, build the images from a checkout with `make docker-build` and skip the pull and retag steps below.
 
 ```bash
 docker pull olkowa/prompt-aneal-service:latest
@@ -213,6 +213,7 @@ make eval-quality OUT=eval/runs/<name>.json   # pairwise LLM-judged quality gate
 ## Documentation
 
 - [`INSTALL.md`](INSTALL.md): agent-oriented install runbook (Docker Hub images, optional systemd service).
+- [`docker/hub/`](docker/hub/): the Docker Hub overview texts of the two images.
 - [`docs/advices.md`](docs/advices.md): the 99 advices and their source sections in the four guides under `docs/`.
 - [`docs/design-plan.md`](docs/design-plan.md): architecture, rule pipeline stages and deployment design.
 - [`docs/service-review-2026-12-09.md`](docs/service-review-2026-12-09.md): review of the service with measurements of the prompt-quality gate.

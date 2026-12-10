@@ -72,9 +72,9 @@ docker image inspect "$IMAGE_API" "$IMAGE_WEB" --format '{{index .RepoTags 0}} {
 
 Expected: two lines, one per image. Docker Hub pull failures:
 
-- `repository does not exist or may require authorization`, or `pull access denied`: the images are not published yet or the repositories are private. If the human gave Docker Hub credentials, run `docker login` and retry once. Otherwise **stop and report** that `olkowa/prompt-aneal-service` and `olkowa/prompt-web-service` are not pullable. The maintainer publishes them with `make docker-publish`.
-- `no matching manifest for linux/<arch>`: the images do not exist for this CPU architecture. Stop and report.
-- Only if the human explicitly allows building from source and has repository access: `git clone git@git.odvlh.xyz:olli/prompt-aneal && cd prompt-aneal && make docker-build` builds the local images `prompt-aneal-service:latest` and `prompt-web-service:latest` (this replaces any local image with those names). Then run `export IMAGE_API=prompt-aneal-service:latest IMAGE_WEB=prompt-web-service:latest` and continue at step 3.
+- `repository does not exist or may require authorization`, or `pull access denied`: the tag does not exist, or the repositories are private or were unpublished. If the human gave Docker Hub credentials, run `docker login` and retry once. Otherwise **stop and report** that `olkowa/prompt-aneal-service` and `olkowa/prompt-web-service` are not pullable.
+- `no matching manifest for linux/<arch>`: the images are published for `linux/amd64` only. Stop and report, or follow the build-from-source bullet below if the human allows it.
+- Only if the human explicitly allows building from source (the repository is public): `git clone https://github.com/olk/prompt-aneal.git && cd prompt-aneal && make docker-build` builds the local images `prompt-aneal-service:latest` and `prompt-web-service:latest` (this replaces any local image with those names). Then run `export IMAGE_API=prompt-aneal-service:latest IMAGE_WEB=prompt-web-service:latest` and continue at step 3.
 
 ## 3. Start the stack
 
