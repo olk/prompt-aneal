@@ -198,6 +198,7 @@ _A214_TASKS = frozenset(
         TaskType.format_conversion,
         TaskType.domain_labeling,
         TaskType.summarization,
+        TaskType.planning,
     }
 )
 

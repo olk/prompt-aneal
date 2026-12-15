@@ -64,3 +64,92 @@ def test_a234_user_shape_typing() -> None:
     assert "→ data_only" in fired(data, "A2.34")[0].detail
     both = run({"raw_prompt": "Do it.", "variables": [{"name": "thing"}]})
     assert "→ question_plus_data" in fired(both, "A2.34")[0].detail
+
+
+def _plan_inf(**overrides):  # type: ignore[no-untyped-def]
+    base = {
+        "task_type": "planning",
+        "instruction_steps": [
+            {"step": "Inventory the API endpoints.", "output_section": "API Contract"},
+            {"step": "Map findings into the merge model.", "output_section": "API Contract"},
+        ],
+        "output_sections": [
+            {"name": "API Contract", "content": "[endpoints and payload mapping]"}
+        ],
+    }
+    base.update(overrides)
+    return InferenceResult.model_validate(base)
+
+
+def test_planning_is_sectioned_and_renders_steps() -> None:
+    resp = run_pipeline(
+        EnhanceRequest(raw_prompt="Create a detailed integration plan."),
+        _plan_inf(),
+        "ok",
+    )
+    text = resp.enhanced_prompt
+    assert "Complete the request above in these steps:" in text
+    assert "## API Contract" in text
+    assert not any("Plan incomplete" in w for w in resp.warnings)
+
+
+def test_plan_gap_warns_with_both_components() -> None:
+    inf = InferenceResult(task_type="planning")
+    resp = run_pipeline(
+        EnhanceRequest(raw_prompt="Create a detailed integration plan."), inf, "ok"
+    )
+    warn = next(w for w in resp.warnings if "Plan incomplete" in w)
+    assert "instruction_steps" in warn
+    assert "output_sections" in warn
+
+
+def test_plan_gap_warns_on_missing_sections_only() -> None:
+    inf = _plan_inf(output_sections=None)
+    resp = run_pipeline(EnhanceRequest(raw_prompt="Create a plan."), inf, "ok")
+    warn = next(w for w in resp.warnings if "Plan incomplete" in w)
+    assert "instruction_steps" not in warn
+    assert "output_sections" in warn
+
+
+def test_supplied_output_format_substitutes_sections() -> None:
+    inf = _plan_inf(output_sections=None)
+    resp = run_pipeline(
+        EnhanceRequest(
+            raw_prompt="Create a plan.",
+            output_format="Return three numbered phases, one line each.",
+        ),
+        inf,
+        "ok",
+    )
+    assert not any("Plan incomplete" in w for w in resp.warnings)
+
+
+def test_plan_gap_silent_without_inference() -> None:
+    resp = run({"raw_prompt": "Create a plan.", "task_type": "planning"})
+    assert not any("Plan incomplete" in w for w in resp.warnings)
+
+
+def test_plan_gap_silent_for_fixed_template_tasks() -> None:
+    inf = InferenceResult(task_type="classification")
+    resp = run_pipeline(EnhanceRequest(raw_prompt="Classify it."), inf, "ok")
+    assert not any("Plan incomplete" in w for w in resp.warnings)
+
+
+def test_format_without_steps_warns_steps_only() -> None:
+    inf = InferenceResult(
+        task_type="planning",
+        output_sections=[
+            {"name": "API Contract", "content": "[endpoints and payload mapping]"}
+        ],
+    )
+    resp = run_pipeline(
+        EnhanceRequest(
+            raw_prompt="Create a plan.",
+            output_format="Return three numbered phases, one line each.",
+        ),
+        inf,
+        "ok",
+    )
+    warn = next(w for w in resp.warnings if "Plan incomplete" in w)
+    assert "instruction_steps" in warn
+    assert "output_sections" not in warn

@@ -28,7 +28,7 @@ def test_meta_counts_and_sources() -> None:
         assert resp.status_code == 200
         body = resp.json()
         assert len(body["prompt_types"]) == 3
-        assert len(body["task_types"]) == 8
+        assert len(body["task_types"]) == 9
         assert len(body["shot_types"]) == 3
         assert len(body["risk_levels"]) == 3
         for group in body.values():

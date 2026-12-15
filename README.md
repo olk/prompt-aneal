@@ -186,7 +186,7 @@ Only `raw_prompt` (1 to 20000 characters) is required. The most useful optional 
 
 | Field | Values and default |
 |---|---|
-| `task_type` | `summarization`, `classification`, `structured_extraction`, `format_conversion`, `domain_labeling`, `question_answering`, `decision_analysis`, `open_generation`; auto-detected when omitted |
+| `task_type` | `summarization`, `classification`, `structured_extraction`, `format_conversion`, `domain_labeling`, `question_answering`, `decision_analysis`, `planning`, `open_generation`; auto-detected when omitted |
 | `prompt_type` | `query_only`, `context_only`, `query_context`; auto-detected when omitted |
 | `shot_type` / `examples` | `zero_shot` (default), `one_shot` (1 example), `few_shot` (2 examples) |
 | `assign_role` / `role` | `false` by default; a role is derived from the task unless `role` is given |

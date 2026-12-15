@@ -16,7 +16,7 @@ def run_pipeline(
     req: EnhanceRequest, inf: InferenceResult, inference_status: str = "disabled"
 ) -> EnhanceResponse:
     from prompt_service.core.passes import RULES
-    from prompt_service.core.passes.classify import build_facts
+    from prompt_service.core.passes.classify import build_facts, missing_plan_components
     from prompt_service.core.passes.management import build_response
     from prompt_service.core.render import render_all
     from prompt_service.core.rules import Context
@@ -24,6 +24,8 @@ def run_pipeline(
     doc = parse(req.raw_prompt)
     facts = build_facts(req, inf)
     facts.inference_status = inference_status
+    if inference_status == "ok":
+        facts.plan_incomplete = missing_plan_components(facts)
     if facts.partition_valid:
         _apply_partition(doc, facts)
     if (

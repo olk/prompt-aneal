@@ -541,3 +541,25 @@ def test_a16_no_input_bullet_scoped_by_task() -> None:
         "ok",
     )
     assert "Write UNKNOWN when a value is missing." in resp.enhanced_prompt
+
+
+def test_planning_template_falls_back_to_phase_slot() -> None:
+    resp = run({"raw_prompt": "Create a plan.", "task_type": "planning"})
+    assert "Write the plan with these sections in order:" in resp.enhanced_prompt
+    assert "[AUTHOR: 2–4 plan phases]" in resp.enhanced_prompt
+    assert 'End with "Next steps:"' in resp.enhanced_prompt
+    assert any(a.field == "dimensions" for a in resp.author_inputs)
+
+
+def test_planning_template_uses_dimensions_as_phases() -> None:
+    resp = run(
+        {
+            "raw_prompt": "Create a plan.",
+            "task_type": "planning",
+            "dimensions": ["API contract", "Merge and precedence", "UI controls"],
+        }
+    )
+    text = resp.enhanced_prompt
+    assert "1. API contract" in text
+    assert "3. UI controls" in text
+    assert "[AUTHOR: 2–4 plan phases]" not in text

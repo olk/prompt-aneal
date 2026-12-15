@@ -387,7 +387,7 @@ def _a45_apply(ctx: Context) -> None:
 def _a47_applies(ctx: Context) -> bool:
     if (
         not _security_on(ctx)
-        or ctx.facts.task_type == TaskType.decision_analysis
+        or ctx.facts.task_type in (TaskType.decision_analysis, TaskType.planning)
         or ctx.facts.reasoning_mode == "react"
     ):
         return False

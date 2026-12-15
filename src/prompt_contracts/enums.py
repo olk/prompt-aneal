@@ -20,6 +20,7 @@ class TaskType(str, Enum):
     domain_labeling = "domain_labeling"
     question_answering = "question_answering"
     decision_analysis = "decision_analysis"
+    planning = "planning"
     open_generation = "open_generation"
 
 

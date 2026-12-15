@@ -573,6 +573,13 @@ def build_response(
         doc.warnings.append(
             f"Semantic inference unavailable ({inference_status}): semantic fields fall back to request values or [AUTHOR: …] placeholders"
         )
+    if facts.plan_incomplete:
+        doc.warnings.append(
+            f"Plan incomplete for sectioned task '{facts.task_type.value}': the plan lacks "
+            f"{facts.plan_incomplete}; the affected sections fall back to generic templates "
+            "or [AUTHOR: …] placeholders. Retry the request or raise the reasoning effort / "
+            "model quality."
+        )
     if facts.order_swapped_variant:
         variant = _order_swapped_variant(doc, facts)
         if variant is not None:

@@ -31,7 +31,7 @@ def _meta_body() -> dict:
 def test_meta_returns_typed_model() -> None:
     gateway = _gateway(lambda request: httpx.Response(200, json=_meta_body()))
     meta = gateway.meta()
-    assert len(meta.task_types) == 8
+    assert len(meta.task_types) == 9
     assert meta.task_types[0].value == "summarization"
     gateway.close()
 

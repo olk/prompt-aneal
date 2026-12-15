@@ -285,7 +285,7 @@ Using the Assessment Answers above, create a concise plan for the Change Request
 
 def _a230_applies(ctx: Context) -> bool:
     return (
-        ctx.facts.task_type == TaskType.decision_analysis
+        ctx.facts.task_type in (TaskType.decision_analysis, TaskType.planning)
         and ctx.facts.risk_level == RiskLevel.high
     )
 

@@ -62,7 +62,7 @@ One `enhance` call is one synchronous request/response round trip: the web-servi
 | `prompt_type` | `PromptType`: `query_only` (Type 1), `context_only` (Type 2), `query_context` (Type 3) | `null` = auto | A2.34 |
 | `shot_type` | `ShotType`: `zero_shot`, `one_shot`, `few_shot` | `zero_shot` | A3.1, A3.5 |
 | `examples` | list of `{input, output}`; `one_shot` ⇔ exactly 1, `few_shot` ⇔ exactly 2 | `[]` | A3.2, A3.5 |
-| `task_type` | `TaskType`: `summarization`, `classification`, `structured_extraction`, `format_conversion`, `domain_labeling`, `question_answering`, `decision_analysis`, `open_generation` | `null` = auto | contract `task_type?`; A3.6, A3.1, A1.3 |
+| `task_type` | `TaskType`: `summarization`, `classification`, `structured_extraction`, `format_conversion`, `domain_labeling`, `question_answering`, `decision_analysis`, `planning`, `open_generation` | `null` = auto | contract `task_type?`; A3.6, A3.1, A1.3 |
 | `audience` | string | `null` | contract `audience?`; A1.2, A2.2 |
 | `variables` | list of `{name (snake_case), example_value, type, source, on_absent, allowed_fields, max_length}` | `[]` | contract `variables?`; A2.7, A4.6, A4.16 |
 | `history` | list of `{role, content}` | `[]` | contract `history?`; A1.8 |

@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := help
 
-COMPOSE                   := docker compose -f docker/docker-compose.yml
+COMPOSE_OVERRIDE := $(if $(wildcard docker/docker-compose.override.yml),-f docker/docker-compose.override.yml,)
+COMPOSE                   := docker compose -f docker/docker-compose.yml $(COMPOSE_OVERRIDE)
 DOCKER_PROMPT_ANEAL_IMAGE := prompt-aneal-service
 DOCKER_PROMPT_WEB_IMAGE   := prompt-web-service
 DOCKER_TAG                := $(shell grep -m 1 '^version' pyproject.toml | sed -E 's/.*"([^"]+)".*/\1/')
@@ -8,16 +9,29 @@ DOCKER_HUB_USER           ?= olkowa
 DOCKER_PROMPT_ANEAL_HUB_REPO := $(DOCKER_HUB_USER)/prompt-aneal-service
 DOCKER_PROMPT_WEB_HUB_REPO   := $(DOCKER_HUB_USER)/prompt-web-service
 OUT ?= eval/runs/after.json
+
+# BuildKit predefined proxy build args, passed through from the host so the
+# builder can reach PyPI behind a corporate proxy. The daemon's proxy settings
+# cover only daemon traffic, and build containers get no proxy env otherwise.
+# Name-only --build-arg takes the value from the recipe environment, so proxy
+# credentials never appear in the echoed command. Unset host values are
+# omitted, so proxy-free hosts are unaffected.
+export HTTP_PROXY  ?= $(http_proxy)
+export HTTPS_PROXY ?= $(https_proxy)
+export NO_PROXY    ?= $(no_proxy)
+PROXY_ARGS := $(if $(HTTP_PROXY),--build-arg HTTP_PROXY) \
+              $(if $(HTTPS_PROXY),--build-arg HTTPS_PROXY) \
+              $(if $(NO_PROXY),--build-arg NO_PROXY)
 .PHONY: help docker-build docker-up docker-down docker-logs docker-publish test test-unittest test-mutations regen-mutmut-baseline check-lint check-static-typing check-deadcode check-depcheck check-all eval-quality
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^[a-zA-Z_-]+:.*?##/ { printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 docker-build: ## Build the prompt-service and web-service images
-	docker build --target runtime -f docker/Dockerfile.prompt-service -t $(DOCKER_PROMPT_ANEAL_IMAGE):$(DOCKER_TAG) .
-	docker build --target runtime -f docker/Dockerfile.prompt-service -t $(DOCKER_PROMPT_ANEAL_IMAGE):latest .
-	docker build --target runtime -f docker/Dockerfile.web-service -t $(DOCKER_PROMPT_WEB_IMAGE):$(DOCKER_TAG) .
-	docker build --target runtime -f docker/Dockerfile.web-service -t $(DOCKER_PROMPT_WEB_IMAGE):latest .
+	docker build $(PROXY_ARGS) --target runtime -f docker/Dockerfile.prompt-service -t $(DOCKER_PROMPT_ANEAL_IMAGE):$(DOCKER_TAG) .
+	docker build $(PROXY_ARGS) --target runtime -f docker/Dockerfile.prompt-service -t $(DOCKER_PROMPT_ANEAL_IMAGE):latest .
+	docker build $(PROXY_ARGS) --target runtime -f docker/Dockerfile.web-service -t $(DOCKER_PROMPT_WEB_IMAGE):$(DOCKER_TAG) .
+	docker build $(PROXY_ARGS) --target runtime -f docker/Dockerfile.web-service -t $(DOCKER_PROMPT_WEB_IMAGE):latest .
 
 docker-up: ## Start both services and wait until they are healthy
 	$(COMPOSE) up -d --wait

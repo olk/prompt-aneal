@@ -13,6 +13,7 @@ from prompt_service.core.pipeline import run_pipeline
 from prompt_service.llm import litellm_inference
 from prompt_service.llm.litellm_inference import (
     ENUM_VALUES,
+    SYSTEM_PROMPT,
     LiteLLMInference,
     build_model_string,
 )
@@ -691,3 +692,23 @@ async def test_call_telemetry_is_logged(
         "LLM call completed in 3000 ms (prompt_tokens=None, completion_tokens=None, cached_tokens=None)",
     ]
     await adapter.aclose()
+
+
+def test_inference_prompt_orders_planning_by_phases_not_verdict() -> None:
+    steps = next(
+        line
+        for line in SYSTEM_PROMPT.splitlines()
+        if line.startswith("- instruction_steps:")
+    )
+    sections = next(
+        line
+        for line in SYSTEM_PROMPT.splitlines()
+        if line.startswith("- output_sections:")
+    )
+    assert "for planning tasks, list risks and assumptions early" in steps
+    assert "implementation phases, their validation and rollout" in steps
+    assert "for planning tasks: risks and assumptions first" in sections
+    assert "validation and rollout last" in sections
+    # the decision-first wording stays scoped to non-planning tasks
+    assert "the recommendation last;" in steps
+    assert "the decision last (for planning tasks:" in sections

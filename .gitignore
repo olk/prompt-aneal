@@ -172,4 +172,7 @@ cython_debug/
 # mutmut scratch (test-mutations gate)
 mutants/
 
+# machine-specific compose overrides (CA mounts, local endpoints)
+docker/docker-compose.override.yml
+
 .omp/

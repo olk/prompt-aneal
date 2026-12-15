@@ -26,6 +26,7 @@ def test_enum_wire_values() -> None:
         "domain_labeling",
         "question_answering",
         "decision_analysis",
+        "planning",
         "open_generation",
     ]
     assert [s.value for s in ShotType] == ["zero_shot", "one_shot", "few_shot"]

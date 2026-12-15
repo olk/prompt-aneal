@@ -468,6 +468,7 @@ _A16_TASKS = frozenset(
         TaskType.structured_extraction,
         TaskType.domain_labeling,
         TaskType.decision_analysis,
+        TaskType.planning,
         TaskType.question_answering,
         TaskType.open_generation,
         TaskType.format_conversion,
@@ -653,6 +654,13 @@ def _render_output_template(ctx: Context) -> tuple[str, list[tuple[str, str, str
         else:
             dims = "[AUTHOR: 2–4 assessment dimensions]"
             needs.append(("dimensions", dims, "assessment needs named dimensions"))
+        return OUTPUT_TEMPLATES[task].format(dims=dims), needs
+    if task == TaskType.planning:
+        if facts.dimensions:
+            dims = numbered(facts.dimensions)
+        else:
+            dims = "[AUTHOR: 2–4 plan phases]"
+            needs.append(("dimensions", dims, "plan needs named phases"))
         return OUTPUT_TEMPLATES[task].format(dims=dims), needs
     if task == TaskType.structured_extraction:
         if facts.output_fields:

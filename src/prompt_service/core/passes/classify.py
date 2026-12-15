@@ -25,11 +25,28 @@ _TASK_FEW_SHOT = {info.value: info.few_shot for info in CATALOG["task_types"]}
 SECTIONED_TASKS: frozenset[TaskType] = frozenset(
     {
         TaskType.decision_analysis,
+        TaskType.planning,
         TaskType.summarization,
         TaskType.question_answering,
         TaskType.open_generation,
     }
 )
+
+
+def missing_plan_components(facts: Facts) -> str:
+    """Decomposition parts the contract requires for a sectioned task but the plan lacks.
+
+    A supplied `output_format` (request or inference) replaces `output_sections`;
+    `instruction_steps` has no substitute. Returns "" when the plan is complete.
+    """
+    if facts.task_type not in SECTIONED_TASKS:
+        return ""
+    missing: list[str] = []
+    if not facts.instruction_steps:
+        missing.append("instruction_steps")
+    if not facts.output_sections and not facts.output_format:
+        missing.append("output_sections")
+    return ", ".join(missing)
 
 
 def _heuristic_prompt_type(req: EnhanceRequest) -> PromptType:

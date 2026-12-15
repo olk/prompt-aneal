@@ -101,6 +101,13 @@ TASK_PROFILES: dict[TaskType, TaskProfile] = {
         fallback="I can only assess the provided content. Please provide valid input.",
         temperature=None,
     ),
+    TaskType.planning: TaskProfile(
+        profession="senior technical lead",
+        expertise="turning requirements into executable plans",
+        scope_verb="to turn the content in the {input} block into an executable plan",
+        fallback="I can only plan from the provided content. Please provide valid input.",
+        temperature=None,
+    ),
     TaskType.open_generation: TaskProfile(
         profession="professional writer",
         expertise="drafting open-ended content",
@@ -118,6 +125,7 @@ OUTPUT_TEMPLATES: dict[TaskType, str] = {
     TaskType.format_conversion: "Return only the converted content in [AUTHOR: target format]. No commentary.",
     TaskType.question_answering: "Answer in plain prose.{words}",
     TaskType.decision_analysis: 'Write a structured assessment with these sections in order:\n{dims}\nEnd with "Recommendation:" and "Confidence: high, medium, or low".',
+    TaskType.planning: 'Write the plan with these sections in order:\n{dims}\nEnd with "Next steps:" listing the immediate actions.',
     TaskType.open_generation: "[AUTHOR: output form — sections, length, or free form]",
 }
 
@@ -241,6 +249,7 @@ class Facts:
     decision_options: list[str] | None = None
     confidence_criteria: dict[str, str] | None = None
     inference_status: str = "disabled"
+    plan_incomplete: str = ""
 
 
 __all__ = [

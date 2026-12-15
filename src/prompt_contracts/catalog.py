@@ -99,6 +99,14 @@ CATALOG: dict[str, list[EnumInfo]] = {
             few_shot="neutral",
         ),
         EnumInfo(
+            value="planning",
+            label="Planning",
+            description="Ordered plan deliverable with phases and next steps (A2.3, A2.30)",
+            advice_ids=["A2.3", "A2.30"],
+            source_file=DESIGN,
+            few_shot="neutral",
+        ),
+        EnumInfo(
             value="open_generation",
             label="Open Generation",
             description="Open-ended generation, few-shot ineligible (A3.6)",
