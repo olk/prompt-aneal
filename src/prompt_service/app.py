@@ -16,6 +16,8 @@ from prompt_service.settings import Settings
 # so it also runs in each spawned worker on import.
 logging.basicConfig(level=logging.INFO)
 
+logger = logging.getLogger(__name__)
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Build the app; ``settings`` (default: read now, not at import) sizes the router and the LLM adapter."""
@@ -23,6 +25,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        logger.info(
+            "LLM startup configuration: litellm_provider=%s llm_base_url=%s llm_model=%s",
+            settings.llm_provider,
+            settings.llm_base_url,
+            settings.llm_model,
+        )
         if settings.inference_enabled:
             inference: LiteLLMInference | NoopInference = LiteLLMInference(
                 settings.llm_base_url,
