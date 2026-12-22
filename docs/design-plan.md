@@ -71,6 +71,8 @@ One `enhance` call is one synchronous request/response round trip: the web-servi
 | `allowed_values` | list of strings | `null` | A1.7, A3.11 |
 | `tone`, `max_words`, `output_format`, `input_label`, `aliases` | strings / int / list of `{canonical, descriptions}` | `null` (`input_label` → `Target Input`) | A2.18, A2.14, A1.5, A1.4, A1.10 |
 | `input_untrusted` | boolean | `true` | A4.1 (trust label of every input block) |
+| `include_validation_rollout` | boolean; `false` removes the closing validation and rollout from the authored steps and sections and from the A2.30 plan template. It stands down when `raw_prompt`, `dimensions` or `output_format` names either, and never removes a rollout or a validation alone; removed parts are listed in a warning | `true` | A2.13 (optional sections); A2.3, A1.5, A2.30 |
+| `include_observation` | boolean; `false` leaves out the ReAct loop with its `# Observation` section | `true` | A2.13 (optional sections); A3.25, A3.26 |
 | `split_mode` | `SplitMode`: `auto`, `monolith`, `system_user` | `auto` | A2.35 |
 | `role` | `{profession, domain}` | `null` | A2.20 |
 | `reasoning_mode`, `reasoning_model` | `ReasoningMode`: `auto`, `direct`, `cot`, `react`; boolean | `auto`, `false` | A3.21–A3.26 |
@@ -79,7 +81,7 @@ One `enhance` call is one synchronous request/response round trip: the web-servi
 
 **Response** (`EnhanceResponse`): `enhanced_prompt` (always; monolith text, or system + user template joined when split), `system_prompt` / `user_template` (split mode only), `metadata` (`PromptMetadata`: record fields A4.15, `classification`, `variables` A4.16, `parameters` A4.17, `sampling` A3.13–A3.20, `reasoning`, `lifecycle` A4.18, `approval` A4.20, ceiling flags A4.14, `security`, `health` A4.22, `retire_policy` A4.23, `guards` A4.24, `inference`), `tests` (A4.13, A4.19), `changelog_stub` (A4.21), `applied_rules` (firing log: `advice_id, stage, action, detail`), `author_inputs` (`[AUTHOR: …]` placeholders the author must fill), `warnings`, `chain_templates` (A2.30), `variants` (A3.12).
 
-**Enhancement engine**: `EnhanceRequest` → optional LLM inference (`InferenceResult`, verbatim partition validated) → `build_facts` (stage 1 classification: request → llm → heuristic/default) → nine passes in the order of `docs/advices.md` → renderer. Canonical section order: `# Role Assignment`, `# Additional Context`, `# Instructions`, `# Constraints`, `# Output Format`, `# Reference Examples`, `# Follow-up`, input sections (untrusted data last, `A4.1`). Placeholder syntax is Jinja2 `{{snake_case}}` everywhere (A2.8); input blocks are ```` ```text ```` fenced with XML fallback (A2.10); untrusted blocks get `# <Label>`, a trust-framing sentence, `[<LABEL> START]` / `[<LABEL> END]` markers (A4.2, A4.3). Semantic content the rules cannot invent (dimensions, role slots, label definitions, scope, fallback, test inputs) comes from the request or the inference; whatever is still missing is emitted as `[AUTHOR: …]` and listed in `author_inputs` — the service never invents facts (A1.2 "preserve source facts").
+**Enhancement engine**: `EnhanceRequest` → optional LLM inference (`InferenceResult`, verbatim partition and context rewrite validated) → `build_facts` (stage 1 classification: request → llm → heuristic/default) → nine passes in the order of `docs/advices.md` → renderer. Canonical section order: `# Role Assignment`, `# Additional Context`, `# Instructions`, `# Constraints`, `# Output Format`, `# Reference Examples`, `# Follow-up`, input sections (untrusted data last, `A4.1`). Placeholder syntax is Jinja2 `{{snake_case}}` everywhere (A2.8); input blocks are ```` ```text ```` fenced with XML fallback (A2.10); untrusted blocks get `# <Label>`, a trust-framing sentence, `[<LABEL> START]` / `[<LABEL> END]` markers (A4.2, A4.3). Semantic content the rules cannot invent (dimensions, role slots, label definitions, scope, fallback, test inputs) comes from the request or the inference; whatever is still missing is emitted as `[AUTHOR: …]` and listed in `author_inputs` — the service never invents facts (A1.2 "preserve source facts").
 
 **Modules and file layout** (`src/`): `prompt_contracts/` (`enums.py`, `catalog.py`, `requests.py`, `responses.py`); `prompt_service/` (`cli.py`, `settings.py`, `config.py`, `config_expansion.py`, `app.py`, `api/routes.py`, `core/{document,facts,rules,pipeline,detect,render}.py`, `core/passes/{classify,structure,linguistic,pattern,type_split,contextual,reliability,security,management}.py`, `llm/{port,litellm_inference}.py`, `llm/inference_prompt.md`); `web_service/` (`cli.py`, `app.py`, `settings.py`, `gateway.py`, `form.py`, `results.py`, `meta.py`); root `pyproject.toml` (one distribution, extras `api` and `web`, scripts `prompt-service` and `web-service`), `config/configure.json` (LLM/server settings with `{env:VAR:-default}` expansion), `docker/` (`docker-compose.yml`, `Dockerfile.prompt-server`, `Dockerfile.web-service`, `.env.example`), `Makefile`.
 
@@ -111,14 +113,14 @@ Source files: `docs/08 Part 1 Foundations.md`, `docs/09 Part 2 Prompt Design.md`
 | A2.3 Ordered directives | docs/09 Part 2 Prompt Design.md §2.2 (L61) | Writes authored steps as numbered imperatives and gives every step an output section; otherwise orders the review dimensions |
 | A2.4 Falsifiable constraints | docs/09 Part 2 Prompt Design.md §2.3 (L107-130) | Collects constraints as bullets in `# Constraints`; deletes vague qualifiers |
 | A2.5 Constraint minimality | docs/09 Part 2 Prompt Design.md §2.3 (L123-130) | Resolves contradictory word counts, warns above five constraints |
-| A2.6 Context before instructions | docs/09 Part 2 Prompt Design.md §2.4 (L157-175) | Moves static background into `# Additional Context` ahead of `# Instructions` |
+| A2.6 Context before instructions | docs/09 Part 2 Prompt Design.md §2.4 (L157-175) | Moves static background into `# Additional Context` ahead of `# Instructions` and replaces its raw wording with the inferred rewrite when that keeps every number, path, reference and identifier |
 | A2.7 Parameterize volatiles | docs/09 Part 2 Prompt Design.md §2.5 (L227-240) | Turns changing values into `{{name}}` parameters (inference-suggested) or advises it |
 | A2.8 Placeholder syntax | docs/09 Part 2 Prompt Design.md §2.5 (L233-236, L380-386) | Normalizes to one Jinja2 style with snake_case names; flags generic names |
 | A2.9 Mandatory output format | docs/09 Part 2 Prompt Design.md §2.6 (L390-394) | Same action as A1.5: `# Output Format` always present |
 | A2.10 Fences with XML fallback | docs/09 Part 2 Prompt Design.md §2.7 (L491-502, L546-552) | Wraps data in ```` ```text ````; switches to XML tags on backtick/markup collision |
 | A2.11 Delimiter hygiene | docs/09 Part 2 Prompt Design.md (L554-559, L610-615) | Closes unclosed fences, unifies mixed delimiter styles |
 | A2.12 Defensive block directive | docs/09 Part 2 Prompt Design.md §2.7.3 (L594-608) | Guard directive satisfied by the trust framing emitted before every untrusted block |
-| A2.13 Minimal composition | docs/09 Part 2 Prompt Design.md §2.8 (L619-625) | Keeps the base pair, drops empty sections, records a justification per optional section |
+| A2.13 Minimal composition | docs/09 Part 2 Prompt Design.md §2.8 (L619-625) | Keeps the base pair, drops empty sections, records a justification per optional section and the sections the request switches off |
 | A2.14 Precision calibration | docs/09 Part 2 Prompt Design.md §3.1 (L864-876) | Warns when execution tasks lack counts/sections; keeps exploration prompts open |
 | A2.15 Explicit directness | docs/09 Part 2 Prompt Design.md §3.2 (L962-973) | Strips hedging openers into direct imperatives; adds decision/fixes/next-steps directive for decisions |
 | A2.16 Minimum brevity | docs/09 Part 2 Prompt Design.md §3.3 (L1044-1052) | Deletes politeness/filler phrases |
@@ -167,7 +169,7 @@ Source files: `docs/08 Part 1 Foundations.md`, `docs/09 Part 2 Prompt Design.md`
 | A3.23 Few-shot CoT | docs/10 Part 3 Advanced Prompting.md (L1030-1112) | Turns the example into a Reference Example with reasoning and asks for the deciding factor |
 | A3.24 Meta-prompting | docs/10 Part 3 Advanced Prompting.md §9.2 (L1126-1166) | The inference meta-prompt enforces role, fences, template output, Jinja2 params, constraints for hard limits |
 | A3.25 ReAct loop | docs/10 Part 3 Advanced Prompting.md §9.3 (L1299-1317) | Emits the Thought/Action loop, its constraints and an `# Observation` slot |
-| A3.26 CoT vs ReAct | docs/10 Part 3 Advanced Prompting.md (L1124, L1425-1438) | Records the reasoning route by information availability |
+| A3.26 CoT vs ReAct | docs/10 Part 3 Advanced Prompting.md (L1124, L1425-1438) | Records the reasoning route by information availability; ReAct falls back to direct when the request switches the Observation section off |
 | A4.1 Trusted/untrusted zones | docs/11 Part 4 Practice.md §10.1 (L31-43) | Labels every input block, trusted instructions first, untrusted slot last |
 | A4.2 Collision-resistant markers | docs/11 Part 4 Practice.md §10.4 (L364, L402-412) | Wraps untrusted slots in `[<NAME> START] … [<NAME> END]` |
 | A4.3 Trust framing | docs/11 Part 4 Practice.md (L366) | Inserts the data-not-directives sentence before each untrusted block |
@@ -203,6 +205,7 @@ Source files: `docs/08 Part 1 Foundations.md`, `docs/09 Part 2 Prompt Design.md`
 | `Task type`, `Prompt type` select boxes (first option "Auto-detect") | `task_type`, `prompt_type` |
 | `Shot type` radio (zero-shot / one-shot / few-shot) | `shot_type` |
 | `Assign a role` checkbox | `assign_role` |
+| `Include a Validation and Rollout section`, `Include an Observation section` checkboxes (unchecked at start, unlike the API defaults; the tooltips name the terms-of-service refusals) | `include_validation_rollout`, `include_observation` |
 | expander *Examples*: input/output text areas for example 1 and 2 | `examples` |
 | expander *Context*: audience, dimensions (one per line), tone, max words, allowed values, variables (`name | example | source | allowed fields`), history (`user:` / `assistant:` lines), aliases | `audience`, `dimensions`, `tone`, `max_words`, `allowed_values`, `variables`, `history`, `aliases` |
 | expander *Safety*: risk level (Auto first), "Input data is untrusted" checkbox | `risk_level`, `input_untrusted` |
@@ -237,6 +240,6 @@ Source files: `docs/08 Part 1 Foundations.md`, `docs/09 Part 2 Prompt Design.md`
 1. *Risk-level definitions* — the docs name `low/medium/high` only in the A3.24 example and give no thresholds; the service maps them to approval patterns (minimal/standard/structured, A4.20) and to security triggers. Open: confirm the mapping or supply definitions.
 2. *Task-type taxonomy* — derived from A3.6/A3.1/A1.3; unclassifiable prompts default to `question_answering`. Open: confirm the default or make `task_type` mandatory.
 3. *Default trust label* — input blocks are untrusted unless the caller opts out; authors who paste their own material get security framing they may not want (one checkbox).
-4. *LLM inference* — non-deterministic and deployment-dependent; the verbatim-partition check and the circuit breaker confine the damage, but semantic fields may still be wrong: the response marks their source (`llm`) so reviewers can check.
+4. *LLM inference* — non-deterministic and deployment-dependent; the verbatim-partition check, the context-rewrite check and the circuit breaker confine the damage, but semantic fields may still be wrong: the response marks their source (`llm`) so reviewers can check.
 5. *Rule coverage* — 99 rules with 422-style hard validation only for the shot budget; the remaining rules degrade to `advisory`/`warning` when their semantic precondition cannot be evaluated without inference.
 6. *Scale-out* — compose runs one instance per service; production needs replicas and a sticky load balancer for the web-service (session state in memory).

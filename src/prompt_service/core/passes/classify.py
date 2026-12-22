@@ -10,10 +10,16 @@ from prompt_contracts.enums import (
     TaskType,
 )
 from prompt_contracts.requests import EnhanceRequest
-from prompt_service.core.detect import FENCE_LINE_RE, normalize_ws
+from prompt_service.core.detect import (
+    CLOSING_STEP_RE,
+    FENCE_LINE_RE,
+    NAMES_VALIDATION_ROLLOUT_RE,
+    normalize_ws,
+    without_validation_rollout,
+)
 from prompt_service.core.facts import TASK_PROFILES, Facts, RegisteredVariable, pick
 from prompt_service.core.rules import Context, Rule
-from prompt_service.llm.port import InferenceResult
+from prompt_service.llm.port import InferenceResult, InstructionStep, OutputSection
 
 DESIGN = "docs/09 Part 2 Prompt Design.md"
 ADVANCED = "docs/10 Part 3 Advanced Prompting.md"
@@ -78,6 +84,48 @@ def _partition_valid(raw_prompt: str, inf: InferenceResult) -> bool:
             return False
         end = start + len(part)
     return " ".join(part for _, part in spans) == raw
+
+
+def _drop_validation_rollout(facts: Facts) -> None:
+    """Take the closing validation and rollout out of the authored plan, noting it in ``left_out``.
+
+    The inference is told to leave it out; this makes the opt-out hold when it does not.
+    The step goes with its section: the step alone still asks for the switched-off part.
+    """
+    authored_sections = facts.output_sections or []
+    authored_steps = facts.instruction_steps or []
+    rest = without_validation_rollout(
+        [section.name for section in authored_sections]
+        + [step.output_section for step in authored_steps]
+    )
+    sections: list[OutputSection] = []
+    for section in authored_sections:
+        name = rest[section.name]
+        if not name:
+            facts.left_out.append(f"section '{section.name}'")
+            continue
+        if name != section.name:
+            section = section.model_copy(update={"name": name})
+        sections.append(section)
+    facts.output_sections = sections or None
+    steps: list[InstructionStep] = []
+    for step in authored_steps:
+        target = rest[step.output_section]
+        if CLOSING_STEP_RE.match(step.step) or (step.output_section and not target):
+            facts.left_out.append(f"step '{step.step}'")
+            continue
+        if target != step.output_section:
+            step = step.model_copy(update={"output_section": target})
+        steps.append(step)
+    facts.instruction_steps = steps or None
+    if facts.dimensions_source == "llm":
+        dimensions = without_validation_rollout(facts.dimensions or [])
+        facts.left_out += [
+            f"dimension '{d}'" for d, name in dimensions.items() if not name
+        ]
+        facts.dimensions, facts.dimensions_source = pick(
+            None, [name for name in dimensions.values() if name] or None
+        )
 
 
 def build_facts(req: EnhanceRequest, inf: InferenceResult) -> Facts:
@@ -181,6 +229,7 @@ def build_facts(req: EnhanceRequest, inf: InferenceResult) -> Facts:
     facts.input_label, facts.input_label_source = label, label_source
     facts.instruction_text = inf.instruction_text
     facts.context_text = inf.context_text
+    facts.context_rewrite = inf.context_rewrite
     facts.input_text = inf.input_text
     facts.partition_valid = _partition_valid(req.raw_prompt, inf)
     sectioned = facts.task_type in SECTIONED_TASKS
@@ -190,6 +239,13 @@ def build_facts(req: EnhanceRequest, inf: InferenceResult) -> Facts:
     facts.output_sections = (
         list(inf.output_sections) if sectioned and inf.output_sections else None
     )
+    # The opt-out covers what the service adds, never what the author asks for.
+    author_text = [req.raw_prompt, req.output_format, *(req.dimensions or [])]
+    facts.validation_rollout = req.include_validation_rollout or any(
+        NAMES_VALIDATION_ROLLOUT_RE.search(text) for text in author_text if text
+    )
+    if not facts.validation_rollout:
+        _drop_validation_rollout(facts)
     facts.evidence_contract = (
         list(inf.evidence_contract) if sectioned and inf.evidence_contract else None
     )

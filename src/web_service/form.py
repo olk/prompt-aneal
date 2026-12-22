@@ -29,7 +29,7 @@ def render_form(meta: MetaResponse) -> tuple[dict[str, Any] | None, bool]:
             height=180,
             max_chars=20000,
             key="raw_prompt",
-            help="Your draft prompt (1–20000 chars, required). The pipeline classifies it, splits task from data, and rebuilds it with Instructions, Output Format and only the justified Context/Constraints/Inputs sections (A1.1, A2.1).",
+            help="Your draft prompt (1–20000 chars, required). The pipeline classifies it, splits task from data, and rebuilds it with Instructions, Output Format and only the justified Context/Constraints/Inputs sections (A1.1, A2.1). With an LLM configured, the Additional Context text is reworded too (A2.6).",
         )
         type_col, prompt_col = st.columns(2)
         with type_col:
@@ -58,6 +58,19 @@ def render_form(meta: MetaResponse) -> tuple[dict[str, Any] | None, bool]:
             value=False,
             key="assign_role",
             help="Prepends a # Role Assignment section built from the role profession and domain fields under Advanced (A2.20).",
+        )
+        # Opt-in here, unlike the API defaults: some models refuse prompts with these parts.
+        include_validation_rollout = st.checkbox(
+            "Include a Validation and Rollout section",
+            value=False,
+            key="include_validation_rollout",
+            help="Lets a plan end with a validation and rollout step and its ## Validation and Rollout section (A2.3, A1.5). Some LLMs (Anthropic's, for example) can take this part for a violation of their terms of service and stop working: leave it unchecked when the prompt goes to such a model. Unchecked, the enhancer adds no such step or section; validation or a rollout that your raw prompt itself asks for stays in the plan.",
+        )
+        include_observation = st.checkbox(
+            "Include an Observation section (A3.25)",
+            value=False,
+            key="include_observation",
+            help="Lets the prompt use the ReAct loop (Thought / Action / # Observation) when the reasoning mode is react or auto-detection picks it (A3.25). Some LLMs (Anthropic's, for example) can take this part for a violation of their terms of service, an attempt to extract their reasoning, and stop working: leave it unchecked when the prompt goes to such a model. Unchecked, the whole loop is left out and react falls back to direct.",
         )
         with st.expander("Examples (one-shot: 1, few-shot: 2 — A3.5 budget)"):
             ex1_in = st.text_area(
@@ -173,7 +186,7 @@ def render_form(meta: MetaResponse) -> tuple[dict[str, Any] | None, bool]:
                 "Reasoning mode",
                 [i.value for i in meta.reasoning_modes],
                 key="reasoning_mode",
-                help="Auto routes by information availability (A3.26). CoT adds step-by-step instructions (A3.21, A3.23), Direct strips them (A3.22), ReAct emits the Thought/Action loop with an # Observation slot (A3.25).",
+                help="Auto routes by information availability (A3.26). CoT adds step-by-step instructions (A3.21, A3.23), Direct strips them (A3.22), ReAct emits the Thought/Action loop with an # Observation slot (A3.25); check 'Include an Observation section' as well, otherwise react falls back to direct.",
             )
             reasoning_model = st.checkbox(
                 "Reasoning model",
@@ -218,6 +231,8 @@ def render_form(meta: MetaResponse) -> tuple[dict[str, Any] | None, bool]:
         "assign_role": assign_role,
         "shot_type": shot_type,
         "input_untrusted": input_untrusted,
+        "include_validation_rollout": include_validation_rollout,
+        "include_observation": include_observation,
         "split_mode": split_mode,
         "reasoning_mode": reasoning_mode,
         "reasoning_model": reasoning_model,

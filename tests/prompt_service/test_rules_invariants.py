@@ -56,6 +56,11 @@ _EDGES: tuple[tuple[_RuleKey, _RuleKey, str], ...] = (
     (("reliability", "A3.26"), ("reliability", "A3.20"), "output_kind"),
     (("reliability", "A3.26"), ("reliability", "A3.13"), "output_kind"),
     (("reliability", "A3.26"), ("reliability", "A3.25"), "reasoning"),
+    # The Observation opt-out downgrades react before any later reader of the mode.
+    (("reliability", "A3.26"), ("reliability", "A3.21"), "reasoning_mode"),
+    (("reliability", "A3.26"), ("reliability", "A3.22"), "reasoning_mode"),
+    (("reliability", "A3.26"), ("reliability", "A3.25"), "reasoning_mode"),
+    (("reliability", "A3.26"), ("security", "A4.7"), "reasoning_mode"),
     (("reliability", "A3.20"), ("reliability", "A3.13"), "sampling_on"),
     (("reliability", "A3.20"), ("reliability", "A3.15"), "sampling_on"),
     (("reliability", "A3.20"), ("reliability", "A3.14"), "sampling_on"),

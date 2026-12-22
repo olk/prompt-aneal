@@ -1,6 +1,6 @@
 # prompt-aneal
 
-prompt-aneal turns a raw, casually written prompt into an engineered, production-ready prompt. It applies the 99 advices of four prompt-engineering guides (`docs/advices.md`, A1.1 to A4.24) as a deterministic, ordered rule pipeline: structure, wording, few-shot patterns, system/user split, reliability and prompt-injection hardening. An optional LLM call reads the raw prompt first and pre-fills what the rules need (task type, steps, output sections, input materials). If no model is configured, or the call fails, the rule pipeline runs alone.
+prompt-aneal turns a raw, casually written prompt into an engineered, production-ready prompt. It applies the 99 advices of four prompt-engineering guides (`docs/advices.md`, A1.1 to A4.24) as a deterministic, ordered rule pipeline: structure, wording, few-shot patterns, system/user split, reliability and prompt-injection hardening. An optional LLM call reads the raw prompt first and pre-fills what the rules need (task type, steps, output sections, input materials, an improved wording for the background text). If no model is configured, or the call fails, the rule pipeline runs alone.
 
 The project ships two services:
 
@@ -160,8 +160,13 @@ Open <http://localhost:8501> (<http://localhost:8510> under systemd).
 
 1. Paste the raw prompt into **Raw prompt**. This is the only required field.
 2. Optionally set the **Task type**, **Prompt type** and **Shot type**, or leave them on auto-detect. For one-shot and few-shot prompts, enter exactly 1 or 2 examples under **Examples**.
-3. Use the expanders for more control: **Context** (audience, tone, word limit, variables, history), **Safety** (risk level, whether the input data is untrusted) and **Advanced** (system/user split, role, output format, reasoning mode, name and owner). Fields carry help tooltips that explain what they change and which advices they trigger.
-4. Click **Enhance prompt**. The result appears in seven tabs: *Enhanced prompt* (with a Markdown download), *System / user template*, *Applied rules* (advice id, stage, action and detail of every rule that fired), *Author inputs*, *Metadata*, *Tests* and *Warnings*.
+3. Two check boxes add sections that some LLMs, for example from Anthropic, can take for a violation of their terms of service, after which they stop working. Both start unchecked; leave them unchecked when the enhanced prompt goes to such a model.
+   - **Include a Validation and Rollout section**: unchecked, the service adds no validation and rollout step or section. Validation or a rollout that your raw prompt itself asks for ("Create a rollout plan …") stays in the plan. The *Warnings* tab lists anything that was taken out.
+   - **Include an Observation section**: unchecked, the whole ReAct loop (`Thought:` / `Action:` / `# Observation`) is left out, and reasoning mode `react` falls back to `direct`.
+4. Use the expanders for more control: **Context** (audience, tone, word limit, variables, history), **Safety** (risk level, whether the input data is untrusted) and **Advanced** (system/user split, role, output format, reasoning mode, name and owner). Fields carry help tooltips that explain what they change and which advices they trigger.
+5. Click **Enhance prompt**. The result appears in seven tabs: *Enhanced prompt* (with a Markdown download), *System / user template*, *Applied rules* (advice id, stage, action and detail of every rule that fired), *Author inputs*, *Metadata*, *Tests* and *Warnings*.
+
+With a model configured, the text under `# Additional Context` is reworded by the LLM instead of being copied from the raw prompt. The service checks the new wording: if it loses or adds a number, path, `@reference`, URL, identifier or placeholder, or drops more than half of the text, the original wording stays and the *Warnings* tab says why.
 
 Placeholders of the form `[AUTHOR: ...]` in the result mark information the service could not infer. The *Author inputs* tab lists them; fill them in before using the prompt.
 
@@ -191,6 +196,8 @@ Only `raw_prompt` (1 to 20000 characters) is required. The most useful optional 
 | `shot_type` / `examples` | `zero_shot` (default), `one_shot` (1 example), `few_shot` (2 examples) |
 | `assign_role` / `role` | `false` by default; a role is derived from the task unless `role` is given |
 | `input_untrusted` | `true` by default: input blocks are fenced, labelled as data and guarded against injection |
+| `include_validation_rollout` | `true` by default (the web form sends `false` unless its box is checked); `false` keeps the closing validation and rollout out of the steps, sections and chain templates, but not a validation or rollout the request itself asks for; a warning lists what was taken out |
+| `include_observation` | `true` by default (the web form sends `false` unless its box is checked); `false` leaves out the ReAct loop with its `# Observation` section, and `reasoning_mode` `react` falls back to `direct` |
 | `risk_level` | `low`, `medium`, `high`; drives approval and hardening |
 | `reasoning_mode` | `auto` (default), `direct`, `cot`, `react` |
 | `split_mode` | `auto` (default), `monolith`, `system_user` |

@@ -81,6 +81,19 @@ def _a326_applies(ctx: Context) -> bool:
 
 
 def _a326_apply(ctx: Context) -> None:
+    if ctx.facts.reasoning_mode == "react" and not ctx.req.include_observation:
+        # The loop goes as a whole: Thought/Action lines without the Observation slot are
+        # useless and still ask the model to write out its reasoning.
+        ctx.facts.reasoning_mode = "direct"
+        ctx.record(
+            _rule("A3.26"),
+            "downgraded",
+            "ReAct loop left out: the request switches the Observation section off",
+        )
+        if ctx.facts.reasoning_mode_source == "request":
+            ctx.warn(
+                "A3.26: reasoning mode react needs the Observation section, which the request switches off; the prompt stays direct"
+            )
     ctx.facts.output_kind = _output_kind(ctx)
     ctx.facts.reasoning = {
         "mode": ctx.facts.reasoning_mode,
@@ -412,7 +425,7 @@ RULES = [
         "A3.26 Select CoT vs ReAct by information availability",
         "(L1124, L1425-1438)",
         "semantic",
-        "Records the reasoning route by information availability",
+        "Records the reasoning route by information availability; ReAct falls back to direct when the request switches the Observation section off",
         _a326_applies,
         _a326_apply,
     ),

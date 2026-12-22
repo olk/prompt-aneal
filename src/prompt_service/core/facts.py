@@ -207,6 +207,7 @@ class Facts:
     suggested_variables_source: str = "none"
     instruction_text: str | None = None
     context_text: str | None = None
+    context_rewrite: str | None = None
     input_text: str | None = None
     partition_valid: bool = False
     input_label: str = "Target Input"
@@ -250,6 +251,10 @@ class Facts:
     confidence_criteria: dict[str, str] | None = None
     inference_status: str = "disabled"
     plan_incomplete: str = ""
+    #: False: the caller opted out and the author's own text names neither.
+    validation_rollout: bool = True
+    #: Authored parts the opt-out removed, for the A2.13 warning.
+    left_out: list[str] = field(default_factory=list)
 
 
 __all__ = [

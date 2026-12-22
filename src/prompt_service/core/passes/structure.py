@@ -20,9 +20,10 @@ from prompt_service.core.detect import (
     has_contradiction,
     map_sentences,
     numbered,
+    rewrite_defect,
     title_snake,
 )
-from prompt_service.core.document import Block, PromptDocument, SectionKey
+from prompt_service.core.document import Block, PromptDocument, Section, SectionKey
 from prompt_service.core.facts import (
     DEFAULT_CONFIDENCE_CRITERIA,
     DEFAULT_DECISION_OPTIONS,
@@ -321,9 +322,49 @@ def _a22_apply(ctx: Context) -> None:
 
 
 def _a26_applies(ctx: Context) -> bool:
-    if "# additional context" in ctx.req.raw_prompt.lower():
-        return True
-    return bool(ctx.facts.partition_valid and ctx.facts.context_text)
+    return SectionKey.CONTEXT in ctx.doc.sections
+
+
+def _improve_context(ctx: Context, rule: Rule, section: Section) -> None:
+    """Replace the author's raw wording with the inferred rewrite when that keeps every detail.
+
+    At this point the section holds author text only: the context slice, the instruction A2.1
+    moved here, or a whole request the inference could not partition.
+    """
+    original = "\n".join(block.text for block in section.blocks).strip()
+    if not original:
+        return
+    facts = ctx.facts
+    if facts.context_rewrite is None:
+        if facts.inference_status != "ok":
+            return
+        reason = "the inference returned no rewrite"
+    elif not facts.partition_valid and (facts.input_text or "").strip():
+        reason = "the pasted input could not be separated from it"
+    else:
+        # A2.7 runs later and turns these values into parameters by exact match.
+        values = (
+            [
+                item["example_value"]
+                for item in facts.suggested_variables or []
+                if "example_value" in item
+            ]
+            if facts.recurrence == "recurring"
+            else []
+        )
+        defect = rewrite_defect(
+            original, facts.context_rewrite, ctx.req.raw_prompt, values
+        )
+        if not defect:
+            section.blocks = [Block(kind="text", text=facts.context_rewrite)]
+            ctx.record(
+                rule,
+                "rewrote",
+                "Additional Context reworded by the inference; numbers, paths, references and identifiers verified",
+            )
+            return
+        reason = f"the rewrite {defect}"
+    ctx.warn(f"A2.6: Additional Context keeps the original wording: {reason}")
 
 
 def _a26_apply(ctx: Context) -> None:
@@ -347,6 +388,7 @@ def _a26_apply(ctx: Context) -> None:
         ctx.record(
             rule, "validation", "Additional Context already precedes Instructions"
         )
+    _improve_context(ctx, rule, section)
 
 
 # --- A1.8 ---
@@ -1326,6 +1368,11 @@ def _a213_applies(ctx: Context) -> bool:
 
 
 def _a213_apply(ctx: Context) -> None:
+    if ctx.facts.left_out:
+        ctx.warn(
+            "A2.13: validation and rollout are switched off, so the plan leaves out: "
+            + "; ".join(ctx.facts.left_out)
+        )
     entries: list[str] = []
     for key, name in _A213_OPTIONAL:
         section = ctx.doc.sections.get(key)
@@ -1337,10 +1384,23 @@ def _a213_apply(ctx: Context) -> None:
         if section.justification is None:
             section.justification = "requested by caller"
         entries.append(f"input({section.label}): {section.justification}")
+    switched_off = [
+        name
+        for name, included in (
+            ("Validation and Rollout", ctx.facts.validation_rollout),
+            ("Observation", ctx.req.include_observation),
+        )
+        if not included
+    ]
     ctx.record(
         _rule("A2.13"),
         "advisory",
-        f"base pair Instructions + Output Format present; optional sections: {', '.join(entries) if entries else 'none'}",
+        f"base pair Instructions + Output Format present; optional sections: {', '.join(entries) if entries else 'none'}"
+        + (
+            f"; switched off by the request: {', '.join(switched_off)}"
+            if switched_off
+            else ""
+        ),
     )
 
 
@@ -1424,7 +1484,7 @@ RULES = [
         DESIGN,
         "§2.4 (L157-175)",
         "mixed",
-        "Moves static background into `# Additional Context` ahead of `# Instructions`",
+        "Moves static background into `# Additional Context` ahead of `# Instructions` and replaces its raw wording with the inferred rewrite when that keeps every number, path, reference and identifier",
         _a26_applies,
         _a26_apply,
     ),
@@ -1604,7 +1664,7 @@ RULES = [
         DESIGN,
         "§2.8 (L619-625)",
         "mixed",
-        "Keeps the base pair, drops empty sections, records a justification per optional section",
+        "Keeps the base pair, drops empty sections, records a justification per optional section and the sections the request switches off",
         _a213_applies,
         _a213_apply,
     ),

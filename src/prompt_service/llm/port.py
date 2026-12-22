@@ -53,12 +53,25 @@ def _text(limit: int, rewrite_placeholders: bool) -> Callable[[object], str]:
     return _coerce
 
 
+def _prose(value: object) -> str | None:
+    """A stripped, non-empty string; anything else is dropped instead of failing the inference."""
+    return (value.strip() or None) if isinstance(value, str) else None
+
+
 def _records(value: object) -> list[dict[str, Any]]:
     return (
         [item for item in value if isinstance(item, dict)]
         if isinstance(value, list)
         else []
     )
+
+
+def _text_records(value: object) -> list[dict[str, str]]:
+    """Records with their string values only: a null in one must not fail the whole inference."""
+    return [
+        {key: text for key, text in item.items() if isinstance(text, str)}
+        for item in _records(value)
+    ]
 
 
 def _bullet_list(limit: int) -> Callable[[object], list[str] | None]:
@@ -161,6 +174,8 @@ class InferenceResult(BaseModel):
     risk_level: SafeRiskLevel = None
     instruction_text: str | None = None
     context_text: str | None = None
+    #: Never truncated: a cut rewrite would silently lose the end of the author's text.
+    context_rewrite: Annotated[str | None, BeforeValidator(_prose)] = None
     input_text: str | None = None
     input_label: str | None = None
     audience: str | None = None
@@ -177,7 +192,9 @@ class InferenceResult(BaseModel):
     positive_rewrites: list[dict[str, str]] | None = None
     imperative_rewrite: str | None = None
     primary_task: str | None = None
-    suggested_variables: list[dict[str, str]] | None = None
+    suggested_variables: Annotated[
+        list[dict[str, str]] | None, BeforeValidator(_text_records)
+    ] = None
     variable_renames: dict[str, str] | None = None
     missing_context: list[str] | None = None
     handles_personal_data: bool | None = None

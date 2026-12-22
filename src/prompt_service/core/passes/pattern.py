@@ -269,7 +269,7 @@ You are a {profession} planning a high-risk change.
 {{{{assessment_answers}}}}
 ```
 # Instructions
-Using the Assessment Answers above, create a concise plan for the Change Request below with Phase 1, Phase 2, a checkpoint, and rollout and rollback steps.
+Using the Assessment Answers above, create a concise plan for the Change Request below with {parts}.
 # Change Request
 ```text
 {{{{change_request}}}}
@@ -279,8 +279,7 @@ Using the Assessment Answers above, create a concise plan for the Change Request
 # Output Format
 ## Phase 1
 ## Phase 2
-## Checkpoint
-## Rollout and rollback"""
+## Checkpoint{rollout_section}"""
 
 
 def _a230_applies(ctx: Context) -> bool:
@@ -295,9 +294,16 @@ def _a230_apply(ctx: Context) -> None:
 
     rule = _rule("A2.30")
     profession = ctx.facts.role_profession
+    rollout = ctx.facts.validation_rollout
     ctx.doc.chain_templates = ChainTemplates(
         step1_assessment=_A230_T1.format(profession=profession),
-        step2_plan=_A230_T2.format(profession=profession),
+        step2_plan=_A230_T2.format(
+            profession=profession,
+            parts="Phase 1, Phase 2, a checkpoint, and rollout and rollback steps"
+            if rollout
+            else "Phase 1, Phase 2 and a checkpoint",
+            rollout_section="\n## Rollout and rollback" if rollout else "",
+        ),
     )
     for name in ("change_request", "assessment_answers"):
         if _find_variable(ctx.facts, name) is None:

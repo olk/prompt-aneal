@@ -83,6 +83,37 @@ def test_valid_submission_renders_result(fake_gateway) -> None:  # type: ignore[
     assert any("# Instructions" in c.value for c in app.code)
 
 
+_OPTIONAL_SECTIONS = ("include_validation_rollout", "include_observation")
+
+
+def test_optional_section_tooltips_name_the_terms_of_service_problem(
+    fake_gateway,
+) -> None:  # type: ignore[no-untyped-def]
+    app = _run()
+    for key in _OPTIONAL_SECTIONS:
+        box = app.checkbox(key=key)
+        assert box.value is False
+        assert "violation of their terms of service" in box.help
+        assert "Anthropic" in box.help
+
+
+@pytest.mark.parametrize("checked", [None, *_OPTIONAL_SECTIONS])
+def test_optional_sections_are_sent_only_when_checked(fake_gateway, checked) -> None:  # type: ignore[no-untyped-def]
+    app = _run()
+    app.text_area(key="raw_prompt").set_value("Diagnose the stalled job.")
+    app.selectbox(key="reasoning_mode").set_value("react")
+    if checked:
+        app.checkbox(key=checked).check()
+    app.button[0].click().run()
+    assert not app.exception
+    (payload,) = fake_gateway.calls
+    assert {key: payload[key] for key in _OPTIONAL_SECTIONS} == {
+        key: key == checked for key in _OPTIONAL_SECTIONS
+    }
+    shown = "# Observation" in app.session_state["result"]["enhanced_prompt"]
+    assert shown == (checked == "include_observation")
+
+
 def test_every_input_has_tooltip(fake_gateway) -> None:  # type: ignore[no-untyped-def]
     app = _run()
     widgets = [

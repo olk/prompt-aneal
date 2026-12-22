@@ -568,6 +568,24 @@ def test_text_coercion() -> None:
     assert plain("{{Source}}") == "{{Source}}"
 
 
+def test_null_in_a_suggested_variable_keeps_the_rest_of_the_inference() -> None:
+    inf = InferenceResult.model_validate(
+        {
+            "primary_task": "Summarize it.",
+            "suggested_variables": [
+                {"name": "team", "example_value": None},
+                {"name": "nodes", "example_value": "4"},
+                "junk",
+            ],
+        }
+    )
+    assert inf.primary_task == "Summarize it."
+    assert inf.suggested_variables == [
+        {"name": "team"},
+        {"name": "nodes", "example_value": "4"},
+    ]
+
+
 def test_records_and_bullet_list_and_criteria() -> None:
     assert _records([{"a": 1}, "x", None]) == [{"a": 1}]
     assert _records("nope") == []

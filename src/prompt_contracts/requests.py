@@ -85,6 +85,10 @@ class EnhanceRequest(BaseModel):
     output_format: str | None = None
     input_label: str | None = None
     input_untrusted: bool = True
+    #: Some LLMs (Anthropic's among them) take these two parts for a terms-of-service
+    #: violation and stop working; False keeps the part out of the generated prompts.
+    include_validation_rollout: bool = True
+    include_observation: bool = True
     split_mode: SplitMode = SplitMode.auto
     role: RoleSpec | None = None
     aliases: list[AliasMap] | None = None
