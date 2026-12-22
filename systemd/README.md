@@ -37,8 +37,8 @@ missing, so build first:
 ```bash
 # From the repo root:
 make docker-build
-# Produces: prompt-aneal-service:0.1.0 + :latest,
-#           prompt-web-service:0.1.0 + :latest.
+# Produces: prompt-aneal-service:0.2.0 + :latest,
+#           prompt-web-service:0.2.0 + :latest.
 # The unit requires the :latest tags.
 ```
 

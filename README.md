@@ -37,14 +37,14 @@ The API is then on <http://localhost:8000> and the web UI on <http://localhost:8
 To run the same checkout as containers, build the images and start the compose stack (needs Docker with the Compose plugin):
 
 ```bash
-make docker-build               # prompt-aneal-service and prompt-web-service, tags :0.1.0 and :latest
+make docker-build               # prompt-aneal-service and prompt-web-service, tags :0.2.0 and :latest
 make docker-up                  # starts both and waits until they are healthy
 make docker-down                # stops and removes them
 ```
 
 ### From Docker Hub
 
-No checkout is needed. The images are [`olkowa/prompt-aneal-service`](https://hub.docker.com/r/olkowa/prompt-aneal-service) and [`olkowa/prompt-web-service`](https://hub.docker.com/r/olkowa/prompt-web-service), tags `0.1.0` and `latest`, `linux/amd64` only. Their Docker Hub overviews are in [`docker/hub/`](docker/hub/). On another CPU architecture, build the images from a checkout with `make docker-build` and skip the pull and retag steps below.
+No checkout is needed. The images are [`olkowa/prompt-aneal-service`](https://hub.docker.com/r/olkowa/prompt-aneal-service) and [`olkowa/prompt-web-service`](https://hub.docker.com/r/olkowa/prompt-web-service), tags `0.2.0` and `latest`, `linux/amd64` only. Their Docker Hub overviews are in [`docker/hub/`](docker/hub/). On another CPU architecture, build the images from a checkout with `make docker-build` and skip the pull and retag steps below.
 
 ```bash
 docker pull olkowa/prompt-aneal-service:latest

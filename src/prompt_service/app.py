@@ -54,6 +54,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         await inference.aclose()
 
-    app = FastAPI(title="prompt-service", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="prompt-service", version="0.2.0", lifespan=lifespan)
     app.include_router(build_router(settings.max_inflight), prefix="/api/v1")
     return app
